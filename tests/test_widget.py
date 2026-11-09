@@ -10,7 +10,7 @@ from tgwidgets.widget import (
 WIDGETS = Path(__file__).resolve().parent.parent / "widgets"
 
 
-@pytest.mark.parametrize("path", sorted(WIDGETS.glob("*.html")), ids=lambda p: p.name)
+@pytest.mark.parametrize("path", sorted(WIDGETS.rglob("*.html")), ids=lambda p: p.name)
 def test_shipped_widgets_fit_the_server_limits(path):
     raw, packed = check_html(path.read_text("utf-8"))
     assert raw <= MAX_HTML_BYTES and packed <= MAX_COMPRESSED_BYTES

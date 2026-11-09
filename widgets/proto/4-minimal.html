@@ -1,0 +1,39 @@
+<style>
+body{margin:0;padding:10px 12px;font-family:system-ui;font-size:14px}
+.h{display:flex;align-items:center;gap:8px}
+.a{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tg-theme-secondary-bg-color);font-size:18px}
+h3{margin:0;font-size:16px}
+.s{font-size:12px;color:var(--tg-theme-hint-color)}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.g div{padding:8px;border-radius:10px;background:var(--tg-theme-secondary-bg-color)}
+.g b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.g span{font-size:11px;color:var(--tg-theme-hint-color)}
+.row{display:flex;justify-content:space-between;font-size:12px;color:var(--tg-theme-hint-color)}
+.b{height:6px;border-radius:3px;background:var(--tg-theme-secondary-bg-color);margin:4px 0 10px;overflow:hidden}
+#fb{height:100%;background:var(--tg-theme-button-color)}
+.k{display:flex;gap:6px}
+button{flex:1;padding:9px;border:0;border-radius:10px;font:600 14px system-ui;background:var(--tg-theme-secondary-bg-color);color:var(--tg-theme-text-color)}
+#k{background:var(--tg-theme-button-color);color:var(--tg-theme-button-text-color)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+td{padding:5px 0;border-top:1px solid var(--tg-theme-secondary-bg-color)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#t{font-size:12px;color:var(--tg-theme-hint-color);min-height:16px;margin-top:6px}
+</style>
+<div class="h"><div class="a">🐑</div><div><h3>Suruv.ai</h3><div class="s">Bir piyola choy ustida · umumiy qo'ton</div></div></div>
+<div class="g"><div><b id="s"></b><span>suruv</span></div><div><b id="d"></b><span>bugun cho'pon</span></div><div><b id="y"></b><span>sizning yem</span></div></div>
+<div class="row"><span>Qo'ton to'qligi</span><span id="fp"></span></div>
+<div class="b"><div id="fb"></div></div>
+<div class="k"><button id="c">🌿 O't yig'ish</button><button id="k">Topshirish</button></div>
+<table id="l"></table><div id="t"></div>
+<script>
+var W=window.TelegramWidget,$=function(i){return document.getElementById(i)},P={s:23,f:62,d:7,top:[["Zarifjon",412],["Qodir",388],["Siroj",301]]};
+function L(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+var y=+(L("y")||0);function rd(){try{var q=JSON.parse(W&&W.publicData);if(q&&q.top&&q.s!=null)P=q}catch(e){}}rd();
+function draw(){$("s").textContent=P.s;$("d").textContent=P.d;$("y").textContent=y;$("fp").textContent=P.f+"%";$("fb").style.width=P.f+"%";
+$("l").innerHTML=P.top.map(function(r,i){return"<tr><td>"+(i+1)+". "+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("")}
+$("c").addEventListener("click",function(){y++;L("y",y);draw();if(W&&W.HapticFeedback)W.HapticFeedback.impactOccurred("light")});
+$("k").addEventListener("click",function(){if(!y)return say("Avval o't yig'ing");if(!W||!W.viewer)return say("Prototip: topshirish keyin ulanadi");
+W.request("give:"+y).then(function(){y=0;L("y",0);draw();say("Topshirildi")},function(e){say("Xato: "+e.code)})});
+function say(s){$("t").textContent=s}
+draw();if(W)W.onEvent("publicDataChanged",function(){rd();draw()})
+</script>

@@ -1,0 +1,44 @@
+<style>
+body{margin:0;padding:10px 12px;font-family:system-ui}
+.h{display:flex;justify-content:space-between;align-items:baseline}
+h3{margin:0;font-size:18px}
+.s{color:var(--tg-theme-hint-color);font-size:12px}
+#p{position:relative;height:120px;margin:8px 0;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe6ff,#e8f7ff 45%,#8fd16a 46%,#5fae3e)}
+.o{position:absolute;bottom:6px;font-size:30px;transition:transform .2s}
+.g{position:absolute;bottom:4px;font-size:22px;cursor:pointer;user-select:none;transition:transform .15s}
+.g.c{transform:scale(.3)}
+.f{position:absolute;font-weight:800;color:#2e7d32;animation:u .7s forwards;pointer-events:none}
+@keyframes u{to{transform:translateY(-34px);opacity:0}}
+.r{display:flex;gap:8px;font-size:13px;margin:4px 0}
+.b{height:8px;border-radius:4px;background:var(--tg-theme-secondary-bg-color);overflow:hidden;margin:2px 0 8px}
+#fb{height:100%;background:linear-gradient(90deg,#f9a825,#7cb342)}
+button{width:100%;padding:10px;border:0;border-radius:12px;font:700 15px system-ui;background:var(--tg-theme-button-color);color:var(--tg-theme-button-text-color)}
+ol{margin:8px 0 0;padding-left:20px;font-size:13px}
+#t{margin-top:8px;font-size:12px;font-style:italic;color:var(--tg-theme-hint-color);min-height:16px}
+</style>
+<div class="h"><h3>🐑 Suruv.ai</h3><span class="s">qo'y boqish sirlari</span></div>
+<div id="p"><span class="o" style="left:18%">🐑</span><span class="o" style="left:44%">🐏</span><span class="o" style="left:68%">🐑</span></div>
+<div class="r"><span>Suruv: <b id="s"></b> bosh</span><span>Bugun: <b id="d"></b> cho'pon</span><span>Sizda: <b id="y"></b> 🌾</span></div>
+<div class="b"><div id="fb"></div></div>
+<button id="k">🌾 Qo'tonga topshirish</button>
+<ol id="l"></ol>
+<div id="t"></div>
+<script>
+var W=window.TelegramWidget,$=function(i){return document.getElementById(i)},
+P={s:23,f:62,d:7,top:[["Zarifjon",412],["Qodir",388],["Siroj",301]]},
+J=["Dachadagi gap dachada qoladi 🤫","Yem muammosi hal qilinmoqda…","AI agentlar qo'y boqyapti, biz choy ichyapmiz","Marketingning 2-bosqichi: qo'zi","Qo'y boqish sirlari — faqat dachaga kelganlarga"],j=0;
+function L(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+var y=+(L("y")||0);function rd(){try{var q=JSON.parse(W&&W.publicData);if(q&&q.top&&q.s!=null)P=q}catch(e){}}rd();
+function draw(){$("s").textContent=P.s;$("d").textContent=P.d;$("y").textContent=y;$("fb").style.width=P.f+"%";
+$("l").innerHTML=P.top.map(function(r,i){return"<li>"+["👑","🥈","🥉"][i]+" "+r[0]+" — "+r[1]+" 🌾</li>"}).join("")}
+var p=$("p");[8,30,56,80,92].forEach(function(x){var g=document.createElement("span");g.className="g";g.textContent="🌿";g.style.left=x+"%";p.appendChild(g)});
+p.addEventListener("click",function(e){var g=e.target;if(!g.classList.contains("g"))return;y++;L("y",y);draw();g.className="g c";
+setTimeout(function(){g.className="g"},400);var r=p.getBoundingClientRect(),f=document.createElement("span");
+f.className="f";f.textContent="+1";f.style.left=e.clientX-r.left+"px";f.style.top=e.clientY-r.top-20+"px";p.appendChild(f);
+f.addEventListener("animationend",function(){f.remove()})});
+$("k").addEventListener("click",function(){if(!y)return say("Avval yaylovdan o't yig'ing 🌿");
+if(!W||!W.viewer)return say("Prototip: topshirish keyin ulanadi");W.request("give:"+y).then(function(){y=0;L("y",0);draw();say("Rahmat, cho'pon! 🐑")},function(e){say("Xato: "+e.code)})});
+function say(s){$("t").textContent=s}
+function tick(){say(J[j++%J.length])}
+draw();tick();setInterval(tick,5e3);if(W)W.onEvent("publicDataChanged",function(){rd();draw()})
+</script>

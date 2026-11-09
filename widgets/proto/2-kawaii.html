@@ -1,0 +1,44 @@
+<style>
+body{margin:0;padding:12px;font-family:ui-rounded,system-ui}
+.c{border-radius:22px;padding:12px;background:linear-gradient(160deg,#ffe3ee,#e3f6ef)}
+h3{margin:0;text-align:center;color:#d6537e;font-size:20px}
+.s{text-align:center;font-size:12px;color:#8a6f7d}
+#p{position:relative;height:130px;cursor:pointer;user-select:none}
+#sh{position:absolute;left:50%;top:6px;width:120px;margin-left:-60px;transition:transform .15s}
+#sh.j{transform:translateY(-12px) scale(1.05)}
+.e{animation:b 4s infinite;transform-origin:center 58px}
+@keyframes b{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.f{position:absolute;color:#d6537e;font-weight:800;font-size:18px;animation:u .8s forwards;pointer-events:none}
+@keyframes u{to{transform:translateY(-40px) scale(1.4);opacity:0}}
+.r{display:flex;justify-content:space-around;text-align:center;font-size:12px;color:#8a6f7d}
+.r b{display:block;font-size:20px;color:#5a4450}
+.b{height:12px;border-radius:6px;background:#fff;margin:10px 0;overflow:hidden}
+#fb{height:100%;border-radius:6px;background:linear-gradient(90deg,#ffb3c7,#9be3c4)}
+button{width:100%;padding:11px;border:0;border-radius:18px;font:700 15px ui-rounded,system-ui;background:#ff8fb1;color:#fff;box-shadow:0 4px 0 #e06d92}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #e06d92}
+ol{list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:#5a4450}
+li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:10px;background:#ffffff99;margin-top:4px}
+#t{text-align:center;font-size:12px;color:#d6537e;margin-top:6px;min-height:16px}
+</style>
+<div class="c"><h3>Suruv.ai</h3><div class="s">qo'zichoqni bosing — o't yeydi 💕</div>
+<div id="p"><svg id="sh" viewBox="0 0 120 110"><g fill="#fff" stroke="#f3c6d6" stroke-width="2"><circle cx="35" cy="55" r="22"/><circle cx="60" cy="45" r="26"/><circle cx="85" cy="55" r="22"/><circle cx="48" cy="72" r="20"/><circle cx="74" cy="72" r="20"/></g><rect x="44" y="88" width="8" height="18" rx="4" fill="#7a5a6a"/><rect x="68" y="88" width="8" height="18" rx="4" fill="#7a5a6a"/><ellipse cx="60" cy="60" rx="20" ry="17" fill="#ffe9d6"/><g class="e" fill="#5a4450"><circle cx="52" cy="58" r="3.5"/><circle cx="68" cy="58" r="3.5"/></g><circle cx="47" cy="66" r="4" fill="#ffb3c7"/><circle cx="73" cy="66" r="4" fill="#ffb3c7"/><path d="M56 68q4 4 8 0" stroke="#5a4450" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+<div class="r"><div><b id="s"></b>suruv</div><div><b id="d"></b>cho'pon</div><div><b id="y"></b>o'tingiz</div></div>
+<div class="b"><div id="fb"></div></div>
+<button id="k">🌸 Qo'tonga topshirish</button>
+<ol id="l"></ol><div id="t"></div></div>
+<script>
+var W=window.TelegramWidget,$=function(i){return document.getElementById(i)},P={s:23,f:62,d:7,top:[["Zarifjon",412],["Qodir",388],["Siroj",301]]};
+function L(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+var y=+(L("y")||0);function rd(){try{var q=JSON.parse(W&&W.publicData);if(q&&q.top&&q.s!=null)P=q}catch(e){}}rd();
+function draw(){$("s").textContent=P.s;$("d").textContent=P.d;$("y").textContent=y;$("fb").style.width=P.f+"%";
+$("l").innerHTML=P.top.map(function(r,i){return"<li><span>"+["🌟","💖","🍀"][i]+" "+r[0]+"</span><b>"+r[1]+"</b></li>"}).join("")}
+var p=$("p"),sh=$("sh");
+p.addEventListener("click",function(e){y++;L("y",y);draw();sh.classList.add("j");setTimeout(function(){sh.classList.remove("j")},150);
+var r=p.getBoundingClientRect(),f=document.createElement("span");f.className="f";f.textContent=["+1","💕","🌿"][y%3];
+f.style.left=e.clientX-r.left+"px";f.style.top=e.clientY-r.top-10+"px";p.appendChild(f);f.addEventListener("animationend",function(){f.remove()});
+if(W&&W.HapticFeedback)W.HapticFeedback.selectionChanged()});
+$("k").addEventListener("click",function(){if(!y)return say("Avval qo'zichoqni boqing 🌿");if(!W||!W.viewer)return say("Prototip: topshirish keyin ulanadi");
+W.request("give:"+y).then(function(){y=0;L("y",0);draw();say("Rahmat! Suruv xursand 🥰")},function(e){say("Xato: "+e.code)})});
+function say(s){$("t").textContent=s}
+draw();if(W)W.onEvent("publicDataChanged",function(){rd();draw()})
+</script>

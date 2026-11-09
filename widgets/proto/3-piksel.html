@@ -1,0 +1,42 @@
+<style>
+body{margin:0;padding:10px;font-family:ui-monospace,monospace;background:#1b1b2f;color:#e0f8d0}
+.c{border:3px solid #e0f8d0;padding:8px;box-shadow:4px 4px 0 #4a4a6a}
+.h{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.h i{animation:k 1s steps(1) infinite;font-style:normal}
+@keyframes k{50%{opacity:0}}
+#p{position:relative;height:110px;margin:8px 0;cursor:pointer;user-select:none;border:3px solid #e0f8d0;background:repeating-linear-gradient(#5fb84a 0 6px,#4ca63a 6px 12px)}
+#p:before{content:"";position:absolute;top:0;left:0;right:0;bottom:60%;background:#7ec8e3}
+#sh{position:absolute;left:40%;top:40px;width:6px;height:6px;box-shadow:6px 0 #fff,12px 0 #fff,18px 0 #fff,0 6px #fff,6px 6px #fff,12px 6px #fff,18px 6px #fff,24px 6px #222,30px 6px #222,0 12px #fff,6px 12px #fff,12px 12px #fff,18px 12px #fff,24px 12px #222,30px 12px #222,6px 18px #222,24px 18px #222}
+#sh.j{transform:translateY(-6px)}
+.f{position:absolute;color:#ffe066;font-weight:700;animation:u .6s steps(4) forwards;pointer-events:none}
+@keyframes u{to{transform:translateY(-30px);opacity:0}}
+.r{display:flex;justify-content:space-between;font-size:12px}
+.b{height:10px;border:2px solid #e0f8d0;margin:6px 0}
+#fb{height:100%;background:repeating-linear-gradient(90deg,#ffe066 0 6px,#f4a261 6px 8px)}
+button{width:100%;padding:8px;border:3px solid #e0f8d0;background:#e94560;color:#fff;font:700 14px ui-monospace,monospace;box-shadow:3px 3px 0 #4a4a6a}
+button:active{transform:translate(3px,3px);box-shadow:none}
+pre{margin:8px 0 0;font-size:12px;line-height:1.5}
+#t{font-size:12px;color:#ffe066;min-height:16px;margin-top:4px}
+</style>
+<div class="c"><div class="h"><span>SURUV.AI v0.1</span><span>HI <span id="hi"></span><i>_</i></span></div>
+<div id="p"><div id="sh"></div></div>
+<div class="r"><span>SURUV:<b id="s"></b></span><span>CHO'PON:<b id="d"></b></span><span>O'T:<b id="y"></b></span></div>
+<div class="b"><div id="fb"></div></div>
+<button id="k">&gt; TOPSHIRISH</button>
+<pre id="l"></pre><div id="t">PRESS GRASS TO START</div></div>
+<script>
+var W=window.TelegramWidget,$=function(i){return document.getElementById(i)},P={s:23,f:62,d:7,top:[["ZARIFJON",412],["QODIR",388],["SIROJ",301]]};
+function L(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+var y=+(L("y")||0),h=+(L("h")||0);function rd(){try{var q=JSON.parse(W&&W.publicData);if(q&&q.top&&q.s!=null)P=q}catch(e){}}rd();
+function pad(n,w){n=""+n;while(n.length<w)n="0"+n;return n}
+function draw(){$("s").textContent=pad(P.s,3);$("d").textContent=pad(P.d,2);$("y").textContent=pad(y,4);$("hi").textContent=pad(h,4);
+$("fb").style.width=P.f+"%";$("l").textContent=P.top.map(function(r,i){var n=(r[0]+"..........").slice(0,10).toUpperCase();return(i+1)+". "+n+" "+pad(r[1],4)}).join("\n")}
+var p=$("p"),sh=$("sh");
+p.addEventListener("click",function(e){y++;if(y>h)h=y;L("y",y);L("h",h);draw();sh.className="j";setTimeout(function(){sh.className=""},120);
+var r=p.getBoundingClientRect(),f=document.createElement("span");f.className="f";f.textContent="+1";
+f.style.left=e.clientX-r.left+"px";f.style.top=e.clientY-r.top-12+"px";p.appendChild(f);f.addEventListener("animationend",function(){f.remove()});say("COMBO x"+y)});
+$("k").addEventListener("click",function(){if(!y)return say("NO GRASS. GO FARM!");if(!W||!W.viewer)return say("PROTOTYPE: OFFLINE");
+W.request("give:"+y).then(function(){y=0;L("y",0);draw();say("+1 UP! RAHMAT")},function(e){say("ERR "+e.code)})});
+function say(s){$("t").textContent=s}
+draw();if(W)W.onEvent("publicDataChanged",function(){rd();draw()})
+</script>
