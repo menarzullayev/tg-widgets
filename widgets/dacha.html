@@ -1,0 +1,43 @@
+<style>
+body{margin:0;padding:12px;font-family:system-ui}
+h3{margin:0 0 8px;font-size:17px}
+.r{display:flex;gap:6px}
+.c{flex:1;text-align:center;background:var(--tg-theme-secondary-bg-color);border-radius:10px;padding:8px 0}
+.n{font-size:24px;font-weight:700;color:var(--tg-theme-button-color);font-variant-numeric:tabular-nums}
+.l,p{font-size:12px;color:var(--tg-theme-hint-color)}
+.b{height:8px;border-radius:4px;background:var(--tg-theme-secondary-bg-color);margin:10px 0 4px;overflow:hidden}
+.f{height:100%;background:var(--tg-theme-button-color);width:0;transition:width .4s}
+p{margin:0 0 8px}
+#g{font-size:15px;margin:0 0 8px;color:var(--tg-theme-text-color)}
+button{flex:1;padding:9px 0;border:2px solid transparent;border-radius:10px;font:600 14px system-ui;background:var(--tg-theme-secondary-bg-color);color:var(--tg-theme-text-color)}
+button.on{border-color:var(--tg-theme-button-color);background:var(--tg-theme-button-color);color:var(--tg-theme-button-text-color)}
+button:disabled{opacity:.5}
+#e{color:var(--tg-theme-destructive-text-color);margin:6px 0 0}
+</style>
+<h3>🏡 Dacha</h3>
+<div class="r"><div class="c"><div class="n" id="d">0</div><div class="l">kun</div></div><div class="c"><div class="n" id="h">0</div><div class="l">soat</div></div><div class="c"><div class="n" id="m">0</div><div class="l">daqiqa</div></div></div>
+<div class="b"><div class="f" id="f"></div></div>
+<p id="t">21-noyabr, 19:00 (Toshkent)</p>
+<div id="g">👥 Boraman: <b id="k">—</b> kishi</div>
+<div class="r"><button id="y">✅ Boraman</button><button id="x">❌ Bormayman</button></div>
+<p id="e"></p>
+<script>
+var W=window.TelegramWidget,$=function(i){return document.getElementById(i)},
+E=Date.UTC(2026,10,21,14,0),S=Date.UTC(2026,10,3,7,34);
+function tick(){var n=Date.now(),x=Math.max(0,E-n);
+$("d").textContent=Math.floor(x/864e5);$("h").textContent=Math.floor(x/36e5)%24;$("m").textContent=Math.floor(x/6e4)%60;
+$("f").style.width=Math.min(100,Math.max(0,(n-S)/(E-S)*100))+"%";
+if(!x)$("t").textContent="Boshlandi! 🎉"}
+function js(s){try{return JSON.parse(s)||{}}catch(e){return{}}}
+function draw(){if(!W)return;var p=js(W.publicData),c=js(W.chatData);
+$("k").textContent=p.n==null?"—":p.n;
+$("y").className=c.me===true?"on":"";$("x").className=c.me===false?"on":""}
+function go(v){if(!W)return;$("e").textContent="";$("y").disabled=$("x").disabled=true;
+W.request("go:"+v).then(function(a){if(a.result!=="ok")$("e").textContent="Saqlanmadi, qayta urinib ko'ring"},
+function(e){$("e").textContent=e.code==="NOT_ALLOWED"?"Bu nusxadan javob berib bo'lmaydi":"Xato: "+e.code})
+.then(function(){$("y").disabled=$("x").disabled=false})}
+$("y").addEventListener("click",function(){go(1)});
+$("x").addEventListener("click",function(){go(0)});
+if(W){W.onEvent("chatDataChanged",draw);W.onEvent("publicDataChanged",draw);W.watchPublicData();W.onEvent("activated",tick)}
+tick();draw();setInterval(tick,1e4);if(W)W.ready()
+</script>
