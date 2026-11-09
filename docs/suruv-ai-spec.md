@@ -42,3 +42,21 @@ together.
 - 32 KB HTML / 4 KB after zlib-9 per widget; no network, no keyboard, no `vh`,
   no forms. Requests: 1-64 bytes, at most 5 per 5 s per user, one in flight,
   answered within 15 s.
+
+## v1 parameters (tgwidgets/suruv.py)
+
+| Parameter | Value |
+|---|---|
+| Starting flock | 12 |
+| Feed per lamb | 50 × flock (600 at 12 sheep) |
+| Hunger | the flock eats 2% of a lamb's feed per hour |
+| Hand-in cap | 300 + 60 per second since the member's previous hand-in (counting at most 2 h) |
+| Daily cap | 20,000 feed per member (Tashkent day) |
+| Defence cap | 60 per hand-in, counted only while an event is on |
+| Wolf event | 10 min, needs 2-5 defenders (30% of members active in the last day); a random chance of 1/40 per loop tick after a 3 h cooldown; the owner can start one with `/bori` |
+| Lost sheep | 1-2 when defence fails; they come back after 24 h |
+| Titles | Cho'pon bola → Cho'pon (500) → Tajribali cho'pon (2,000) → Ustoz cho'pon (10,000); the leader is Bosh cho'pon 👑; anyone over a cap is Haker cho'pon 🕶️ for good |
+| Badges in the top five | 🔥 longest streak, 🛡 most defence, 🍼 most lambs, 🕶 hacker |
+| Local upgrades (widget) | O'roq +1 per tap (40 × level), It +1 per 5 s (120 × level), Sug'orish +5 per shear (80 × level); shearing gives 10 every 20 s |
+
+Run with `python -m tgwidgets run suruv`; `OWNER_ID` in `.env` enables `/bori`.

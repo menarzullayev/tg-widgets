@@ -30,7 +30,9 @@ request:function(d){window.__requests=(window.__requests||[]).concat(d);
  return new Promise(function(ok){setTimeout(function(){var m=/^go:([01])$/.exec(d);
   if(m){var me=m[1]==='1',p=JSON.parse(W.publicData||'{"n":0}'),c=JSON.parse(W.chatData||'{}');
    if(c.me!==me){p.n+=me?1:(c.me===true?-1:0)}W.chatData=JSON.stringify({me:me});W.publicData=JSON.stringify(p);
-   fire('chatDataChanged');fire('publicDataChanged')}ok({result:'ok'})},300)})}};
+   fire('chatDataChanged');fire('publicDataChanged')}
+  var g=/^g:(\\d+):(\\d+)$/.exec(d);if(g){ok({result:JSON.stringify({ok:1,m:'Rahmat! +'+g[1]+' 🌿'})});return}
+  ok({result:'ok'})},300)})}};
 })();
 </script><div id="bubble">"""
 

@@ -1,5 +1,5 @@
 """Usage:
-    python -m tgwidgets run              long polling, token from .env (BOT_TOKEN)
+    python -m tgwidgets run [suruv|dacha]  long polling, token from .env (BOT_TOKEN)
     python -m tgwidgets check FILE...    widget size check, as the server counts it
     python -m tgwidgets preview FILE     browser preview with a stub TelegramWidget
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .api import ApiError, BotApi
 from .bot import WidgetBot
+from .suruv import SuruvBot
 from .store import Store
 from .widget import MAX_COMPRESSED_BYTES, WidgetError, check_html
 
@@ -40,7 +41,7 @@ def check(files: list[str]) -> int:
     return 1 if bad else 0
 
 
-def run() -> int:
+def run(app: str = "suruv") -> int:
     load_env(ROOT / ".env")
     token = os.environ.get("BOT_TOKEN")
     if not token:
@@ -48,21 +49,33 @@ def run() -> int:
         return 2
     api = BotApi(token)
     me = api.call("getMe")
-    logging.info("running as @%s", me["username"])
-    bot = WidgetBot(api, Store(ROOT / "data" / "state.json"), ROOT / "widgets" / "dacha.html")
+    logging.info("running %s as @%s", app, me["username"])
+    if app == "dacha":
+        bot = WidgetBot(api, Store(ROOT / "data" / "state.json"), ROOT / "widgets" / "dacha.html")
+    else:
+        owner = os.environ.get("OWNER_ID")
+        bot = SuruvBot(api, Store(ROOT / "data" / "suruv.json"), ROOT / "widgets" / "suruv.html",
+                       owner_id=int(owner) if owner else None)
     offset = None
     while True:
         try:
-            updates = api.call("getUpdates", offset=offset, timeout=50, allowed_updates=UPDATES)
+            updates = api.call("getUpdates", offset=offset, timeout=10, allowed_updates=UPDATES)
         except (ApiError, OSError) as e:
             logging.warning("getUpdates failed: %s", e)
-            continue
+            updates = []
         for u in updates:
             offset = u["update_id"] + 1
             try:
                 bot.handle(u)
             except Exception:
                 logging.exception("update %s failed", u["update_id"])
+        for step in ("tick", "flush"):
+            fn = getattr(bot, step, None)
+            if fn:
+                try:
+                    fn()
+                except Exception:
+                    logging.exception("%s failed", step)
 
 
 def main(argv: list[str]) -> int:
@@ -70,7 +83,7 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["check"] and argv[1:]:
         return check(argv[1:])
     if argv[:1] == ["run"]:
-        return run()
+        return run(argv[1] if argv[1:] else "suruv")
     if argv[:1] == ["preview"] and argv[1:]:
         from .preview import build
         src = Path(argv[1])

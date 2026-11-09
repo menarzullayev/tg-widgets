@@ -1,0 +1,79 @@
+<style>
+body{margin:0;padding:10px;font-family:ui-rounded,system-ui;color:#5a4450}
+.c{border-radius:22px;padding:12px;color:#5a4450;background:linear-gradient(160deg,#ffe3ee,#e3f6ef)}
+h3{margin:0;text-align:center;color:#d6537e;font-size:20px}
+#ev{text-align:center;font-size:12px;color:#8a6f7d;min-height:16px}
+#ev.a{color:#c0392b;font-weight:700}
+.r{display:flex;justify-content:space-around;text-align:center;font-size:11px;color:#8a6f7d;margin-top:6px}
+.r b{display:block;font-size:19px;color:#5a4450}
+.b{height:10px;border-radius:5px;background:#fff;margin:8px 0;overflow:hidden}
+#fb{height:100%;width:0;background:linear-gradient(90deg,#ffb3c7,#9be3c4);transition:width .5s}
+.t{display:flex;gap:4px;margin-bottom:6px}
+.t button{flex:1;padding:6px;border:0;border-radius:12px;background:rgba(255,255,255,.55);color:#8a6f7d;font:600 12px ui-rounded,system-ui}
+.t .on{background:#fff;color:#d6537e}
+#p{position:relative;height:140px;touch-action:pan-y;user-select:none}
+#sh{position:absolute;left:50%;top:6px;width:120px;margin-left:-60px;transition:transform .15s}
+#sh.j{transform:translateY(-10px) scale(1.05)}
+#wl{transition:transform .4s,opacity .4s;transform-origin:60px 60px}
+.cut #wl{transform:scale(.8);opacity:.5}
+.e{animation:k 4s infinite;transform-origin:center 58px}
+@keyframes k{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.f,.w{position:absolute}
+.f{pointer-events:none;font-weight:800;color:#d6537e;animation:u .8s forwards}
+@keyframes u{to{transform:translateY(-36px) scale(1.3);opacity:0}}
+.w{font-size:30px;animation:z .6s infinite alternate}
+@keyframes z{to{transform:translateX(6px)}}
+#hn{position:absolute;bottom:0;width:100%;text-align:center;font-size:11px;color:#8a6f7d;pointer-events:none}
+.o{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;margin-top:4px;border-radius:12px;background:rgba(255,255,255,.6);font-size:13px}
+.o button,.g{border:0;border-radius:14px;font:700 13px ui-rounded,system-ui;background:#ff8fb1;color:#fff;padding:6px 10px}
+.o button:disabled{opacity:.4}
+.g{width:100%;padding:11px;margin-top:8px;font-size:15px;box-shadow:0 4px 0 #e06d92}
+.g:active{transform:translateY(3px);box-shadow:0 1px 0 #e06d92}
+small{color:#8a6f7d}
+#m{text-align:center;font-size:12px;color:#d6537e;min-height:16px;margin-top:6px}
+</style>
+<div class="c"><h3>Suruv.ai</h3><div id="ev"></div>
+<div class="r"><div><b id="s">0</b>suruv</div><div><b id="l">0</b>qo'zi</div><div><b id="y">0</b>yemingiz</div></div>
+<div class="b"><div id="fb"></div></div>
+<div class="t"><button data-p="0" class="on">🌿 Yaylov</button><button data-p="1">🛍 Do'kon</button><button data-p="2">🏆 Reyting</button></div>
+<div id="P0"><div id="p"><svg id="sh" viewBox="0 0 120 110"><g id="wl" fill="#fff" stroke="#f3c6d6" stroke-width="2"><circle cx="35" cy="55" r="22"/><circle cx="60" cy="45" r="26"/><circle cx="85" cy="55" r="22"/><circle cx="48" cy="72" r="20"/><circle cx="74" cy="72" r="20"/></g><rect x="44" y="88" width="8" height="18" rx="4" fill="#7a5a6a"/><rect x="68" y="88" width="8" height="18" rx="4" fill="#7a5a6a"/><ellipse cx="60" cy="60" rx="20" ry="17" fill="#ffe9d6"/><g class="e" fill="#5a4450"><circle cx="52" cy="58" r="3.5"/><circle cx="68" cy="58" r="3.5"/></g><circle cx="47" cy="66" r="4" fill="#ffb3c7"/><circle cx="73" cy="66" r="4" fill="#ffb3c7"/><path d="M56 68q4 4 8 0" stroke="#5a4450" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div id="hn"></div></div></div>
+<div id="P1" hidden></div><div id="P2" hidden></div>
+<button class="g" id="k"></button><div id="m"></div></div>
+<script>
+var W=window.TelegramWidget,$=function(i){return document.getElementById(i)},P={s:0,f:0,l:0,top:[]},C={},
+S={y:0,d:0,o:0,i:0,u:0,c:0},U=[["✂️ O'roq","bosish +1",40,"o"],["🐕 It","5 s da +1",120,"i"],["💧 Sug'orish","qirqish +5",80,"u"]],
+p=$("p"),sh=$("sh"),x0=null,mv=0;
+function L(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+try{var o=JSON.parse(L("s"));for(var k in o)S[k]=o[k]}catch(e){}
+function sv(){L("s",JSON.stringify(S))}
+function rd(){if(!W)return;try{var q=JSON.parse(W.publicData);if(q&&q.s!=null)P=q}catch(e){}try{C=JSON.parse(W.chatData)||{}}catch(e){C={}}}
+function h(s){return String(s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function now(){return Date.now()/1e3}
+function ev(){return P.e&&P.e.u>now()}
+function cost(u){return u[2]*(S[u[3]]+1)}
+function say(s){$("m").textContent=s}
+function draw(){$("s").textContent=P.s;$("l").textContent=P.l;$("y").textContent=S.y;$("fb").style.width=Math.min(100,P.f)+"%";
+var e=$("ev");e.className=ev()?"a":"";e.textContent=ev()?"🐺 Bo'ri keldi! Himoya: "+P.e.h+"/"+P.e.n:"To'qlik "+P.f+"% · 100% da qo'zi tug'iladi";
+$("k").textContent="🌸 Topshirish ("+S.y+(S.d?" · 🛡"+S.d:"")+")";
+$("hn").textContent=now()-S.c<20?"jun o'smoqda…":"✂️ jun tayyor — qo'zichoqni suring";
+$("P1").innerHTML=U.map(function(u,i){return'<div class="o"><span>'+u[0]+" <small>"+S[u[3]]+"-dar · "+u[1]+'</small></span><button data-u="'+i+'"'+(S.y<cost(u)?" disabled":"")+">"+cost(u)+" 🌿</button></div>"}).join("");
+$("P2").innerHTML=(P.top||[]).map(function(r,i){return'<div class="o"><span>'+(i+1)+". "+h(r[0])+" "+(r[2]||"")+"</span><b>"+r[1]+"</b></div>"}).join("")+
+(C.g!=null?'<div class="o"><span>Siz · '+h(C.t||"")+"</span><b>"+C.g+"</b></div><small>🔥 "+(C.st||0)+" kun · 🍼 "+(C.lm||0)+" qo'zi · 🛡 "+(C.df||0)+"</small>":"")}
+function pop(e,t){var r=p.getBoundingClientRect(),f=document.createElement("span");f.className="f";f.textContent=t;f.style.left=e.clientX-r.left+"px";f.style.top=e.clientY-r.top-10+"px";p.appendChild(f);f.addEventListener("animationend",function(){f.remove()})}
+function hp(){W&&W.HapticFeedback&&W.HapticFeedback.selectionChanged()}
+function cut(e){var w=now()-S.c;if(w<20)return say("Jun hali o'smadi ("+Math.ceil(20-w)+" s)");S.c=now();var a=10+5*S.u;S.y+=a;sv();draw();pop(e,"✂️ +"+a);wool()}
+function wool(){var w=20-(now()-S.c);if(w>0){sh.classList.add("cut");setTimeout(function(){sh.classList.remove("cut");draw()},w*1e3)}}
+p.addEventListener("pointerdown",function(e){x0=e.clientX;mv=0});
+p.addEventListener("pointerup",function(e){if(x0!=null&&Math.abs(e.clientX-x0)>50){mv=1;cut(e)}x0=null});
+p.addEventListener("click",function(e){if(mv){mv=0;return}if(e.target.className=="w"){e.target.remove();S.d++;sv();draw();return pop(e,"🛡")}
+var a=1+S.o;S.y+=a;sv();draw();pop(e,"+"+a);sh.classList.add("j");setTimeout(function(){sh.classList.remove("j")},150);hp()});
+document.querySelector(".t").addEventListener("click",function(e){var b=e.target.dataset.p;if(b!=null)[0,1,2].forEach(function(i){$("P"+i).hidden=i!=b;document.querySelectorAll(".t button")[i].className=i==b?"on":""})});
+$("P1").addEventListener("click",function(e){var i=e.target.dataset.u;if(i==null)return;var u=U[i],c=cost(u);if(S.y<c)return;S.y-=c;S[u[3]]++;sv();draw();say(u[0]+" yaxshilandi!")});
+$("k").addEventListener("click",function(){if(!S.y&&!S.d)return say("Avval qo'zichoqni boqing 🌿");if(!W||!W.viewer)return say("Topshirish faqat bot chatida ishlaydi");
+var y=S.y,d=S.d;W.request("g:"+y+":"+d).then(function(a){var r={};try{r=JSON.parse(a.result)}catch(e){}if(!r.ok)return say("Saqlanmadi, qayta urining");
+S.y=Math.max(0,S.y-y);S.d=Math.max(0,S.d-d);sv();draw();say(r.m||"Rahmat! 🥰")},function(e){say(e.code=="RATE_LIMITED"?"Sekinroq 🙂":"Xato: "+e.code)})});
+setInterval(function(){if(W&&!W.isActive)return;if(S.i){S.y+=S.i;sv()}if(ev()&&p.querySelectorAll(".w").length<3){var w=document.createElement("span");w.className="w";w.textContent="🐺";
+w.style.left=Math.random()*80+"%";w.style.top=Math.random()*60+"%";p.appendChild(w)}if(!ev())p.querySelectorAll(".w").forEach(function(w){w.remove()});draw()},5e3);
+if(W){W.onEvent("publicDataChanged",function(){rd();draw()});W.onEvent("chatDataChanged",function(){rd();draw()});W.watchPublicData()}
+rd();wool();draw();if(W)W.ready()
+</script>
