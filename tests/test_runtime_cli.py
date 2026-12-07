@@ -24,6 +24,8 @@ def isolated_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_load_env_sets_missing_values_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NEW_VALUE", "")
+    monkeypatch.delenv("NEW_VALUE")  # restored after the test; load_env writes os.environ
     env = tmp_path / ".env"
     env.write_text('# comment\nNEW_VALUE="abc"\nKEPT=from-file\n', encoding="utf-8")
     monkeypatch.setenv("KEPT", "from-shell")
