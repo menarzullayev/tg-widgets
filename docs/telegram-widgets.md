@@ -5,7 +5,7 @@ Bots can send **widgets**: small interactive blocks drawn right inside a message
 
 A widget is **fixed code plus changeable state**. The code, its HTML, is set when the widget is sent and never changes. What changes is the widget's state, and only the bot writes it: the **chat state**, tied to one message and seen only in that chat, and the **shared state**, seen wherever the widget is shown. The widget reads its state and redraws when it changes. It cannot change the state itself, but it can ask the bot with small requests, the way a callback button does. Widgets live in the private chat with the bot, in groups, in messages sent via the bot in inline mode, and in forwards to any chat. Currently, in the production environment, widgets work only in the private chat with the bot. The rest works on the [test server](#availability). A widget can also be a **shared widget**: one widget on the server, like a poll, that any number of messages show, with one shared state for all of them.
 
-This page is a guide to designing and implementing widgets, followed by the reference of the widget's JavaScript object `TelegramWidget`. The Bot API methods and types for widgets are in the [Bot API reference](/bots/api.md).
+This page is a guide to designing and implementing widgets, followed by the reference of the widget's JavaScript object `TelegramWidget`. The Bot API methods and types for widgets are in the [Bot API reference](https://core.telegram.org/bots/api.md).
 
 ---
 
@@ -30,14 +30,14 @@ Details: [The widget's state](#the-widgets-state).
 - **Sandboxed.** The widget's JavaScript runs in QuickJS, a small JavaScript engine, never in a WebView or browser context. The client checks every change the widget makes to its page against the [widget profile](#what-widgets-support) and draws only what passes. The same widget looks the same on iOS, Android, macOS, Telegram Desktop and the web.
 - **Offline.** `fetch`, `XMLHttpRequest`, `WebSocket` and every other network API throw `NetworkDisabledError`. External scripts, stylesheets, fonts and images are never loaded, and the widget cannot navigate. No library is bundled.
 - **Native.** The chat's palette is available as CSS variables, and the client's own default styles make a widget without any CSS look like an ordinary message, with buttons in the client's style.
-- **Connected through the bot only.** The widget's one way out is a request to the bot of up to 64 bytes, which arrives as a [widget_query](/bots/api/types/widgetquery.md) update. The bot's answer goes back to the widget that asked, and only the bot changes the widget's state. The messenger, not the sandbox, carries the traffic.
+- **Connected through the bot only.** The widget's one way out is a request to the bot of up to 64 bytes, which arrives as a [widget_query](https://core.telegram.org/bots/api/types/widgetquery.md) update. The bot's answer goes back to the widget that asked, and only the bot changes the widget's state. The messenger, not the sandbox, carries the traffic.
 
 #### Where widgets live
 
 | Where | How it gets there | Requests (for a widget sent with `allow_queries`) | Chat state | In production |
 |---|---|---|---|---|
-| The private chat with the bot | [sendWidget](/bots/api/methods/sendwidget.md) | on a tap, and in the background | the user's | Yes |
-| A basic group or supergroup the bot is a member of | [sendWidget](/bots/api/methods/sendwidget.md) | on a tap | one for all members | Test server only |
+| The private chat with the bot | [sendWidget](https://core.telegram.org/bots/api/methods/sendwidget.md) | on a tap, and in the background | the user's | Yes |
+| A basic group or supergroup the bot is a member of | [sendWidget](https://core.telegram.org/bots/api/methods/sendwidget.md) | on a tap | one for all members | Test server only |
 | Any chat except channels, sent via the bot | [inline mode](#inline-mode-widgets) | on a tap | per sent message | Test server only |
 | A forward, in any chat (channels included) | forwarded by users | on a tap, only for a [shared widget](#static-and-shared-widgets) | never | Test server only |
 
@@ -45,7 +45,7 @@ Widgets cannot be posted in channels, directly or via the bot, but users can for
 
 #### Availability
 
-Widgets are rolling out in steps. Everything on this page works on the [test server](/bots/webapps.md#using-bots-in-the-test-environment). Currently, in the production environment, widgets work only in the private chat with the bot.
+Widgets are rolling out in steps. Everything on this page works on the [test server](https://core.telegram.org/bots/webapps.md#using-bots-in-the-test-environment). Currently, in the production environment, widgets work only in the private chat with the bot.
 
 | Feature | Test server | Production |
 |---|:-:|:-:|
@@ -54,7 +54,7 @@ Widgets are rolling out in steps. Everything on this page works on the [test ser
 | Widgets in groups | Yes | No |
 | Widgets in inline mode | Yes | No |
 
-- **On the [test server](/bots/webapps.md#using-bots-in-the-test-environment)** every bot can build and test the full set: groups, inline mode and forwards.
+- **On the [test server](https://core.telegram.org/bots/webapps.md#using-bots-in-the-test-environment)** every bot can build and test the full set: groups, inline mode and forwards.
 - **In the production environment**, a bot sends widgets only to private chats with users, and users cannot forward its widget messages. A widget in a private chat that cannot be forwarded has no forwarded copies: design it for that chat alone.
 
 The sections below describe the full set. Each section that is not yet in production says so.
@@ -122,7 +122,7 @@ The chat's color scheme drives everything that depends on light or dark: `@media
 
 - **Width.** A bubble is 200-600 px wide, and phones lay it out at about 320-430 px. Lay out with `%`, flex or grid. `@media (min-width / max-width)` and `vw` refer to the bubble's width. Height-relative units (`vh` and the like) are not supported.
 - **Height.** With an automatic height the bubble takes the widget's content height, from 50 to 600 px. Content beyond the bubble's height is **clipped**: nothing scrolls inside a widget, and there is no fullscreen. Keep widgets comfortably below the cap: under about 560 px at a 320 px width.
-- **Size anchors.** `width` and `height` in [sendWidget](/bots/api/methods/sendwidget.md) tell the app the size before the widget has loaded, in logical pixels (CSS px, points, dp). `0` means automatic, for each axis separately. A shared widget gets them when it is created, the same in every message that shows it.
+- **Size anchors.** `width` and `height` in [sendWidget](https://core.telegram.org/bots/api/methods/sendwidget.md) tell the app the size before the widget has loaded, in logical pixels (CSS px, points, dp). `0` means automatic, for each axis separately. A shared widget gets them when it is created, the same in every message that shows it.
 
 | `width` | `height` | Before the widget loads | After its first render |
 |---|---|---|---|
@@ -199,7 +199,7 @@ Text in a widget is not selectable unless you allow it. Add `user-select: text` 
 
 #### Sending a widget
 
-Use [sendWidget](/bots/api/methods/sendwidget.md) to send a new widget. `html` is its source as a string of UTF-8 text. It must not contain the NUL character (U+0000), or the server refuses it with `INPUT_MEDIA_WIDGET_HTML_INVALID`. The server compresses the HTML and refuses anything over the limits (`INPUT_MEDIA_WIDGET_TOO_LARGE`). Use [sendSharedWidget](/bots/api/methods/sendsharedwidget.md) to send an existing [shared widget](#static-and-shared-widgets) again by its identifier, the way a photo is sent again by its `file_id`.
+Use [sendWidget](https://core.telegram.org/bots/api/methods/sendwidget.md) to send a new widget. `html` is its source as a string of UTF-8 text. It must not contain the NUL character (U+0000), or the server refuses it with `INPUT_MEDIA_WIDGET_HTML_INVALID`. The server compresses the HTML and refuses anything over the limits (`INPUT_MEDIA_WIDGET_TOO_LARGE`). Use [sendSharedWidget](https://core.telegram.org/bots/api/methods/sendsharedwidget.md) to send an existing [shared widget](#static-and-shared-widgets) again by its identifier, the way a photo is sent again by its `file_id`.
 
 ```json
 POST https://api.telegram.org/bot<token>/sendWidget
@@ -210,7 +210,7 @@ POST https://api.telegram.org/bot<token>/sendWidget
 }
 ```
 
-On success the sent [Message](/bots/api/types/message.md) is returned, with its [widget](/bots/api/types/widget.md): the HTML, the size anchors, the current state and, for a shared widget, its `id`.
+On success the sent [Message](https://core.telegram.org/bots/api/types/message.md) is returned, with its [widget](https://core.telegram.org/bots/api/types/widget.md): the HTML, the size anchors, the current state and, for a shared widget, its `id`.
 
 With `sendWidget`, the bot makes two choices, kept with the widget and carried by its forwards:
 
@@ -221,7 +221,7 @@ With `sendWidget`, the bot makes two choices, kept with the widget and carried b
 
 Without `is_shared` the widget is **static**: everything stays in the message. Also pass the widget's initial [state](#the-widgets-state), `public_data` and `chat_data`, and the size anchors `width` and `height` ([Sizes](#sizes)) when you know them. The usual message parameters work as for a photo: a caption with its entities (and `show_caption_above_media`, which leaves [the time on the widget](#the-time-in-the-corner)), an inline keyboard under the widget, a reply, a forum topic, `protect_content`.
 
-The caption can be changed later with [editMessageCaption](/bots/api/methods/editmessagecaption.md), as for any media. The widget itself cannot be replaced: no method changes the HTML of a sent widget.
+The caption can be changed later with [editMessageCaption](https://core.telegram.org/bots/api/methods/editmessagecaption.md), as for any media. The widget itself cannot be replaced: no method changes the HTML of a sent widget.
 
 #### The widget's state
 
@@ -233,7 +233,7 @@ A widget is fixed code plus changeable state. The code never changes after sendi
 | Seen | only in that chat | wherever the widget is shown |
 | In a forward | never | a copy as of the moment of forwarding for a static widget, the one current shared state for a shared widget |
 | Examples | a game in progress, whose turn it is, a code this user redeemed | poll results, a price, a score |
-| Changed by | [editMessageWidgetData](/bots/api/methods/editmessagewidgetdata.md) on the original | [editMessageWidgetData](/bots/api/methods/editmessagewidgetdata.md) on an original, or [editSharedWidgetData](/bots/api/methods/editsharedwidgetdata.md) by the shared widget's identifier |
+| Changed by | [editMessageWidgetData](https://core.telegram.org/bots/api/methods/editmessagewidgetdata.md) on the original | [editMessageWidgetData](https://core.telegram.org/bots/api/methods/editmessagewidgetdata.md) on an original, or [editSharedWidgetData](https://core.telegram.org/bots/api/methods/editsharedwidgetdata.md) by the shared widget's identifier |
 | Reaches open widgets | at once, pushed by the server | pushed with the message for a static widget. For a shared widget, polled at its refresh period while a widget that called `watchPublicData()` is on screen, otherwise with the message |
 | In the widget | `chatData`, event `chatDataChanged` | `publicData`, event `publicDataChanged` |
 
@@ -263,14 +263,14 @@ render();
 | Code, size, request flag | in the message | in the shared widget, the same in every message that shows it |
 | Shared state (`public_data`) | in the message. A forward gets a copy as of the moment of forwarding, and a change reaches only the original | in the shared widget: one shared state for every message and forward, changed for all of them at once |
 | Chat state (`chat_data`) | per message | per message, set at each send |
-| Shown again elsewhere | by forwarding (a frozen copy) | by forwarding, or with [sendSharedWidget](/bots/api/methods/sendsharedwidget.md) / an [inline result](#inline-mode-widgets) by its identifier |
-| Requests from forwards | never | on a tap, if it was sent with `allow_queries`. They arrive as [shared_widget_query](/bots/api/types/sharedwidgetquery.md) |
+| Shown again elsewhere | by forwarding (a frozen copy) | by forwarding, or with [sendSharedWidget](https://core.telegram.org/bots/api/methods/sendsharedwidget.md) / an [inline result](#inline-mode-widgets) by its identifier |
+| Requests from forwards | never | on a tap, if it was sent with `allow_queries`. They arrive as [shared_widget_query](https://core.telegram.org/bots/api/types/sharedwidgetquery.md) |
 | Identifier | none | `widget.id` in every message that shows it, for everyone including the bot, and `widget_id` in the methods and updates |
 
 A shared widget is like a poll: one object that any number of messages refer to. There is no separate method to create one: **the first send creates it.** To get its identifier in advance, to send the widget to many chats or to offer it in inline mode, send it once with `is_shared` to any chat (for example your own chat with the bot) and read `widget.id` from the returned message.
 
 - **One widget, one behavior.** Every message showing a shared widget has the same HTML, size and request flag, as one poll cannot be anonymous in one message and public in another. Only the chat state belongs to each message.
-- **Permanent.** A shared widget outlives every message that shows it: its shared state stays, [editSharedWidgetData](/bots/api/methods/editsharedwidgetdata.md) edits it by its identifier after every carrier is deleted, and requests from live forwards keep arriving.
+- **Permanent.** A shared widget outlives every message that shows it: its shared state stays, [editSharedWidgetData](https://core.telegram.org/bots/api/methods/editsharedwidgetdata.md) edits it by its identifier after every carrier is deleted, and requests from live forwards keep arriving.
 - **Immutable code.** For a new layout, send a new widget with `sendWidget`, which makes a new shared widget. Messages that show the old one keep it.
 
 | Send | Use case | Shared state | Forwards may ask the bot | Change the shared state |
@@ -282,26 +282,26 @@ A shared widget is like a poll: one object that any number of messages refer to.
 
 **Freshness.** An edit of a shared widget is visible at once to every read: opening the chat or scrolling to the message gives the current shared state. A widget already on screen gets a new shared state only if it asks for it with `TelegramWidget.watchPublicData()`. While at least one widget that called it is on screen, the app polls that shared widget (one poll per shared widget, whatever the number of messages showing it) at the shared widget's refresh period, and every widget on screen showing it gets `publicDataChanged`. A widget that does not watch gets its shared state only with the message. `unwatchPublicData()` stops asking. Both are synchronous, need no tap, can be called at any time and may be repeated. On a static widget they do nothing (its shared state, like every chat state, is pushed anyway), and a preview never watches.
 
-The refresh period is a property of the shared widget: 30 seconds when created, changed only with `cache_time` in [editSharedWidgetData](/bots/api/methods/editsharedwidgetdata.md) (5-3600 seconds: less than 5 is refused, more than 3600 is clamped). Choose it for how often the shared state changes: about 10 seconds for a price, minutes or an hour for something that changes slowly.
+The refresh period is a property of the shared widget: 30 seconds when created, changed only with `cache_time` in [editSharedWidgetData](https://core.telegram.org/bots/api/methods/editsharedwidgetdata.md) (5-3600 seconds: less than 5 is refused, more than 3600 is clamped). Choose it for how often the shared state changes: about 10 seconds for a price, minutes or an hour for something that changes slowly.
 
 **Keep the newest state.** A poll can bring a shared state older than one the widget already drew from a request's answer or an earlier poll, and counts would jump back and forth. Put a revision in the shared state (`"r": 41`, raised on every edit, and in the answer too) and have the widget ignore anything older than the newest it has seen.
 
 #### Widgets in groups
 
-Bots can send widgets to basic groups and supergroups they are members of, forum topics included ([test server only](#availability)). The bot needs the right to send other messages (`can_send_other_messages` in [ChatPermissions](/bots/api/types/chatpermissions.md): animations, games, stickers and inline bots). Widgets are checked like messages sent via an inline bot, so a group that does not give the bot this right refuses the widget too. Channels refuse widgets, sent directly or via the bot.
+Bots can send widgets to basic groups and supergroups they are members of, forum topics included ([test server only](#availability)). The bot needs the right to send other messages (`can_send_other_messages` in [ChatPermissions](https://core.telegram.org/bots/api/types/chatpermissions.md): animations, games, stickers and inline bots). Widgets are checked like messages sent via an inline bot, so a group that does not give the bot this right refuses the widget too. Channels refuse widgets, sent directly or via the bot.
 
 In a group:
 
 - **The chat state is shared by all members.** Everyone sees the same chat state. Draw it per user with `TelegramWidget.viewer.id` (chess for two is one widget and one chat state).
 - **Requests run on a tap only**, never in the background.
-- **The bot addresses the message as usual**: the `chat` and `message_id` of a [widget_query](/bots/api/types/widgetquery.md) are the ones it uses for its other messages in that group, and [editMessageWidgetData](/bots/api/methods/editmessagewidgetdata.md) takes the same pair.
+- **The bot addresses the message as usual**: the `chat` and `message_id` of a [widget_query](https://core.telegram.org/bots/api/types/widgetquery.md) are the ones it uses for its other messages in that group, and [editMessageWidgetData](https://core.telegram.org/bots/api/methods/editmessagewidgetdata.md) takes the same pair.
 
 #### Inline mode widgets
 
-A bot with inline mode enabled can return widgets as inline results ([test server only](#availability)): an [InlineQueryResultArticle](/bots/api/types/inlinequeryresultarticle.md) whose `input_message_content` is a widget, in [answerInlineQuery](/bots/api/methods/answerinlinequery.md). A widget result cannot be sent in a channel. The content has the same two forms as sending:
+A bot with inline mode enabled can return widgets as inline results ([test server only](#availability)): an [InlineQueryResultArticle](https://core.telegram.org/bots/api/types/inlinequeryresultarticle.md) whose `input_message_content` is a widget, in [answerInlineQuery](https://core.telegram.org/bots/api/methods/answerinlinequery.md). A widget result cannot be sent in a channel. The content has the same two forms as sending:
 
-- [InputWidgetMessageContent](/bots/api/types/inputwidgetmessagecontent.md): a new widget, with the fields of `sendWidget` (`html`, `width`, `height`, `public_data`, `chat_data`, the caption, `allow_queries`, `is_shared`). The server checks the code and the state when it saves the results (same limits, same errors). **Each send** of a result with `is_shared` creates **its own new shared widget**.
-- [InputSharedWidgetMessageContent](/bots/api/types/inputsharedwidgetmessagecontent.md): an existing shared widget, by `widget_id`, with this message's `chat_data` and caption. Every send shows that shared widget.
+- [InputWidgetMessageContent](https://core.telegram.org/bots/api/types/inputwidgetmessagecontent.md): a new widget, with the fields of `sendWidget` (`html`, `width`, `height`, `public_data`, `chat_data`, the caption, `allow_queries`, `is_shared`). The server checks the code and the state when it saves the results (same limits, same errors). **Each send** of a result with `is_shared` creates **its own new shared widget**.
+- [InputSharedWidgetMessageContent](https://core.telegram.org/bots/api/types/inputsharedwidgetmessagecontent.md): an existing shared widget, by `widget_id`, with this message's `chat_data` and caption. Every send shows that shared widget.
 
 ```json
 POST https://api.telegram.org/bot<token>/answerInlineQuery
@@ -319,14 +319,14 @@ POST https://api.telegram.org/bot<token>/answerInlineQuery
 
 - **The list of results shows the widget itself**, running as a [preview](#previews) with the result's state (for a shared widget, its code and shared state): it takes no taps (a tap selects the result) and knows nothing about the user.
 - **Every send becomes its own message** via the bot, with its own chat state.
-- **Requests from a message sent via the bot run on a tap only.** The bot gets them as a [widget_query](/bots/api/types/widgetquery.md) with `inline_message_id` instead of `chat` and `message_id`, together with the `chat_instance` and `chat_type` of the chat where the user tapped, and changes the message's state with [editMessageWidgetData](/bots/api/methods/editmessagewidgetdata.md) and that `inline_message_id`.
+- **Requests from a message sent via the bot run on a tap only.** The bot gets them as a [widget_query](https://core.telegram.org/bots/api/types/widgetquery.md) with `inline_message_id` instead of `chat` and `message_id`, together with the `chat_instance` and `chat_type` of the chat where the user tapped, and changes the message's state with [editMessageWidgetData](https://core.telegram.org/bots/api/methods/editmessagewidgetdata.md) and that `inline_message_id`.
 - Only apps that support widgets receive widget results.
 
 > **Note:** A bot does not receive the messages users send via it. To show one live shared state through inline mode, create the shared widget once with `sendWidget` and offer results by its identifier. A result with `html` and `is_shared` makes a new shared widget per send, and the bot sees its identifier only in a later request.
 
 #### Requests to the bot
 
-A request is a callback button inside the widget. The widget calls `TelegramWidget.request(data)` with 1-64 bytes of data. The bot receives a [widget_query](/bots/api/types/widgetquery.md) update (or a [shared_widget_query](/bots/api/types/sharedwidgetquery.md) from a forward) with who tapped, the request's data and the context. It answers with [answerWidgetQuery](/bots/api/methods/answerwidgetquery.md) and optional `data` of up to 1024 bytes, which only the widget that asked receives, as its `result`.
+A request is a callback button inside the widget. The widget calls `TelegramWidget.request(data)` with 1-64 bytes of data. The bot receives a [widget_query](https://core.telegram.org/bots/api/types/widgetquery.md) update (or a [shared_widget_query](https://core.telegram.org/bots/api/types/sharedwidgetquery.md) from a forward) with who tapped, the request's data and the context. It answers with [answerWidgetQuery](https://core.telegram.org/bots/api/methods/answerwidgetquery.md) and optional `data` of up to 1024 bytes, which only the widget that asked receives, as its `result`.
 
 **In the widget:**
 
@@ -357,7 +357,7 @@ This is for a widget sent with `allow_queries`. A widget without it asks nowhere
 
 **Background requests.** Only the original in the private chat with the bot may ask without a tap, and only while it is visible: one request when the widget appears on screen (scrolled into view, the app back in front), then at most one every 5 seconds while it stays visible. Apps create a widget before they show it, so a request the script makes in its first lines waits and goes out as soon as the widget appears. Ask for fresh state right at the start. Use background requests to refresh what this user sees while the chat is open. For what is the same for everyone, a [shared widget](#static-and-shared-widgets)'s shared state needs no requests at all. Neither the server nor the bot can tell a background request from a tap.
 
-**In the bot.** A request from an original arrives in the field `widget_query` of [Update](/bots/api/types/update.md), and one from a forwarded copy of a shared widget in the field `shared_widget_query`. If you pass `allowed_updates`, include both. Their fields depend on where the user tapped:
+**In the bot.** A request from an original arrives in the field `widget_query` of [Update](https://core.telegram.org/bots/api/types/update.md), and one from a forwarded copy of a shared widget in the field `shared_widget_query`. If you pass `allowed_updates`, include both. Their fields depend on where the user tapped:
 
 | Field | Original (private chat or group) | Original sent via the bot | Forward of a shared widget |
 |---|:-:|:-:|:-:|
@@ -386,7 +386,7 @@ This is for a widget sent with `allow_queries`. A widget without it asks nowhere
 
 The query does not carry the widget's state: keep the authoritative state on your side, keyed by the message (or by `widget_id`), and check every request against it.
 
-**Answering.** Call [answerWidgetQuery](/bots/api/methods/answerwidgetquery.md) for **every** query, with or without `data`, within 15 seconds. Otherwise the widget's promise rejects with `TIMEOUT`. `data` is the only thing an answer carries: no change of state, no notification, no alert, no URL. The app shows nothing for an answer, and the widget shows the result itself.
+**Answering.** Call [answerWidgetQuery](https://core.telegram.org/bots/api/methods/answerwidgetquery.md) for **every** query, with or without `data`, within 15 seconds. Otherwise the widget's promise rejects with `TIMEOUT`. `data` is the only thing an answer carries: no change of state, no notification, no alert, no URL. The app shows nothing for an answer, and the widget shows the result itself.
 
 ```json
 POST https://api.telegram.org/bot<token>/answerWidgetQuery
@@ -415,9 +415,9 @@ Only the bot that sent the widget changes its state. Every edit is **silent**: n
 
 | Message | Chat state | Shared state of a static widget | Shared state of a shared widget |
 |---|---|---|---|
-| original (private chat, group) | [editMessageWidgetData](/bots/api/methods/editmessagewidgetdata.md) with `chat_id` + `message_id` | same | [editSharedWidgetData](/bots/api/methods/editsharedwidgetdata.md) by `widget_id` |
-| original sent via the bot | [editMessageWidgetData](/bots/api/methods/editmessagewidgetdata.md) with `inline_message_id` | same | [editSharedWidgetData](/bots/api/methods/editsharedwidgetdata.md) by `widget_id` |
-| forward | none | none: a copy | [editSharedWidgetData](/bots/api/methods/editsharedwidgetdata.md) by `widget_id` |
+| original (private chat, group) | [editMessageWidgetData](https://core.telegram.org/bots/api/methods/editmessagewidgetdata.md) with `chat_id` + `message_id` | same | [editSharedWidgetData](https://core.telegram.org/bots/api/methods/editsharedwidgetdata.md) by `widget_id` |
+| original sent via the bot | [editMessageWidgetData](https://core.telegram.org/bots/api/methods/editmessagewidgetdata.md) with `inline_message_id` | same | [editSharedWidgetData](https://core.telegram.org/bots/api/methods/editsharedwidgetdata.md) by `widget_id` |
+| forward | none | none: a copy | [editSharedWidgetData](https://core.telegram.org/bots/api/methods/editsharedwidgetdata.md) by `widget_id` |
 
 ```json
 POST https://api.telegram.org/bot<token>/editMessageWidgetData
@@ -449,9 +449,9 @@ Users can forward a widget to any chat, groups and channels included ([test serv
 | Web Storage | this message's | its own, starts empty |
 
 - **A widget is never forwarded without its author.** The forward header stays even when the user chooses to hide the sender, so a widget always shows which bot it comes from.
-- **A request from a forward tells the bot nothing about where it is**: it arrives as a [shared_widget_query](/bots/api/types/sharedwidgetquery.md) with only `id`, `from`, `data` and `widget_id`: no chat, no message, no `chat_instance`. The bot answers by the query's id and changes the shared state by `widget_id`, even if the original was deleted.
+- **A request from a forward tells the bot nothing about where it is**: it arrives as a [shared_widget_query](https://core.telegram.org/bots/api/types/sharedwidgetquery.md) with only `id`, `from`, `data` and `widget_id`: no chat, no message, no `chat_instance`. The bot answers by the query's id and changes the shared state by `widget_id`, even if the original was deleted.
 - **Live forwards need a shared widget sent with `allow_queries`.** A forward of a static widget shows the shared state as it was and cannot ask. Point its readers to the bot with `openTelegramLink('https://t.me/<bot_username>?start=…')`.
-- **Widgets cannot be copied**: [copyMessage](/bots/api/methods/copymessage.md) and [copyMessages](/bots/api/methods/copymessages.md) refuse them. A widget sent with `protect_content` cannot be forwarded.
+- **Widgets cannot be copied**: [copyMessage](https://core.telegram.org/bots/api/methods/copymessage.md) and [copyMessages](https://core.telegram.org/bots/api/methods/copymessages.md) refuse them. A widget sent with `protect_content` cannot be forwarded.
 
 #### Previews
 
@@ -468,7 +468,7 @@ Draw the first state a sent widget would draw: the preview is what the user is a
 
 **What the bot learns**, only from requests:
 
-- Who tapped (`from`, a full [User](/bots/api/types/user.md), as in a callback query) and the `data` the widget sent.
+- Who tapped (`from`, a full [User](https://core.telegram.org/bots/api/types/user.md), as in a callback query) and the `data` the widget sent.
 - For an original: the chat and the message (or `inline_message_id`), `chat_instance` and, via the bot, the chat type.
 - For a forward: only the shared widget's `widget_id`.
 - Whatever the widget's code puts into the 64 bytes of `data`: its language, theme, text size, bubble width, time zone, what it keeps in Web Storage.
@@ -500,10 +500,10 @@ TelegramWidget.request('pay:42', { wallet: true })
 ```
 
 1. **Check `TelegramWidget.wallet`.** It is `null` where the user has no wallet in this app (an older app, a country where the wallet is unavailable), where the widget may not send requests, and in a preview. Draw a pay button only when it is there.
-2. **On a tap, ask the bot with the wallet:** `request(data, { wallet: true })`. The bot's query has `type` `{ "type": "data", "wallet_card": … }`: the [TonWalletCard](/bots/api/types/tonwalletcard.md) of the user's profile, its address and balance. A user without a wallet gets one created then. Never in the background.
+2. **On a tap, ask the bot with the wallet:** `request(data, { wallet: true })`. The bot's query has `type` `{ "type": "data", "wallet_card": … }`: the [TonWalletCard](https://core.telegram.org/bots/api/types/tonwalletcard.md) of the user's profile, its address and balance. A user without a wallet gets one created then. Never in the background.
 3. **The bot answers with a fresh transaction**, TON Connect's `sendTransaction` request: `{ valid_until, messages: [{ address, amount, payload?, stateInit? }] }`, 1-255 messages, each `address` user-friendly, each `amount` in nanotons as a decimal string. Leave out `from`: the wallet that pays is the one on the user's device, which can differ from the profile's card (with the wallet's backup off, a device keeps its own key and wallet).
 4. **In the answer's handler, the widget calls `wallet.sendTransaction(transaction, data)`.** The answer to a call made on a tap allows one wallet call within 10 seconds, so no second tap is needed. The app's window shows the bot, the amounts and the destinations, and the user confirms.
-5. **The bot gets the outcome** as a query whose `type` is `{ "type": "sent_transaction", "wallet": …, "msg_hash": … }`, with the call's `data`: the hash of the sent message and the device's wallet that sent it ([WidgetQueryWallet](/bots/api/types/widgetquerywallet.md)). It checks the transaction on the chain (the sender, the recipients, the amounts, the outcome), not by the hash alone, and answers. The widget's promise resolves with that answer.
+5. **The bot gets the outcome** as a query whose `type` is `{ "type": "sent_transaction", "wallet": …, "msg_hash": … }`, with the call's `data`: the hash of the sent message and the device's wallet that sent it ([WidgetQueryWallet](https://core.telegram.org/bots/api/types/widgetquerywallet.md)). It checks the transaction on the chain (the sender, the recipients, the amounts, the outcome), not by the hash alone, and answers. The widget's promise resolves with that answer.
 
 ```json
 {
@@ -800,7 +800,7 @@ The account looking at the widget, shaped like Mini Apps' `WebAppUser`, with the
 
 | Field | Type | Description |
 |---|---|---|
-| result | String | The bot's answer for this widget (the `data` of [answerWidgetQuery](/bots/api/methods/answerwidgetquery.md)), text of at most 1024 bytes, or `null` if the bot answered without one. Frozen. |
+| result | String | The bot's answer for this widget (the `data` of [answerWidgetQuery](https://core.telegram.org/bots/api/methods/answerwidgetquery.md)), text of at most 1024 bytes, or `null` if the bot answered without one. Frozen. |
 
 #### WidgetWallet
 
@@ -880,7 +880,7 @@ Set `chatData`, `publicData`, `viewer` and `isForward` to the cases you want to 
 
 #### Testing in Telegram
 
-Every place a message can go gives the widget different rights, so test each one with your bot. On the [test server](/bots/webapps.md#using-bots-in-the-test-environment) every bot has all of them. In the production environment a bot currently has only the private chat ([Availability](#availability)):
+Every place a message can go gives the widget different rights, so test each one with your bot. On the [test server](https://core.telegram.org/bots/webapps.md#using-bots-in-the-test-environment) every bot has all of them. In the production environment a bot currently has only the private chat ([Availability](#availability)):
 
 - **The private chat with the bot:** the chat state, background requests (one when the widget appears, then one per 5 seconds), a request made in the script's first lines.
 - **A group with two accounts:** one chat state for everyone, `viewer` different in each account, requests on a tap only.

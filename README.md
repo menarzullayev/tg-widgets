@@ -56,3 +56,16 @@ uv run ruff check .
 uv run mypy
 uv run pytest -q
 ```
+
+## Monitoring
+
+Both are off unless their variable is set (see `.env.example`):
+
+- `HC_PING_KEY`: Healthchecks.io heartbeat for the `tg-widgets-bot` check.
+- `SENTRY_DSN`: error reporting with tokens and personal data removed.
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md): rules for people and agents (CLAUDE.md imports it).
+- [docs/architecture](docs/architecture/overview.md), [docs/adr](docs/adr), [docs/runbooks](docs/runbooks).
+- [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md).
