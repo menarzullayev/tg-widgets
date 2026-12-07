@@ -20,6 +20,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from tgwidgets.i18n import DEFAULT, t
 from tgwidgets.modules.widget.domain.widget import MAX_DATA_BYTES
 
 log = logging.getLogger(__name__)
@@ -37,12 +38,12 @@ EVENT_SECONDS = 600
 EVENT_COOLDOWN = 3 * 3600
 EVENT_CHANCE = 1 / 40  # per tick once the cooldown has passed
 RETURN_AFTER = 24 * 3600  # sheep that ran off come back after this
-HACKER = "Haker cho'pon 🕶️"
+HACKER = t("suruv-hacker")
 TITLES = [
-    (10000, "Ustoz cho'pon"),
-    (2000, "Tajribali cho'pon"),
-    (500, "Cho'pon"),
-    (0, "Cho'pon bola"),
+    (10000, "suruv-title-master"),
+    (2000, "suruv-title-experienced"),
+    (500, "suruv-title-shepherd"),
+    (0, "suruv-title-kid"),
 ]
 REQUEST = re.compile(r"^g:(\d{1,7}):(\d{1,4})$")
 
@@ -96,7 +97,9 @@ class Game:
         return bool(e) and e["until"] > now
 
     # -- actions -----------------------------------------------------------
-    def hand_in(self, uid: int, name: str, feed: int, defence: int, now: float) -> dict[str, Any]:
+    def hand_in(
+        self, uid: int, name: str, feed: int, defence: int, now: float, lang: str = DEFAULT
+    ) -> dict[str, Any]:
         d = self.d
         self._hunger(now)
         self._roll_day(now)
@@ -150,14 +153,21 @@ class Game:
             if str(uid) not in e["who"]:
                 e["who"].append(str(uid))
 
-        parts = [f"+{accepted} 🌿"] if accepted else []
+        parts = [t("suruv-feed", lang, feed=str(accepted))] if accepted else []
         if counted_def:
-            parts.append(f"🛡 {counted_def}")
+            parts.append(t("suruv-defence", lang, defence=str(counted_def)))
         if born:
-            parts.append("🍼 qo'zi #" + ", #".join(map(str, born)) + " tug'ildi!")
-        msg = "Rahmat! " + " · ".join(parts) if parts else "Rahmat!"
+            numbers = ", ".join(f"#{n}" for n in born)
+            parts.append(t("suruv-born", lang, numbers=numbers))
+        msg = (
+            t("suruv-thanks-with", lang, parts=" · ".join(parts))
+            if parts
+            else t("suruv-thanks", lang)
+        )
         if hacker:
-            msg = f"Limitdan oshdingiz: {accepted} qabul qilindi. Endi siz {HACKER}"
+            msg = t(
+                "suruv-over-limit", lang, accepted=str(accepted), hacker=t("suruv-hacker", lang)
+            )
         return {"accepted": accepted, "born": born, "hacker": hacker, "msg": msg}
 
     def start_event(self, now: float) -> None:
@@ -228,13 +238,13 @@ class Game:
             top.pop()
         return _dump(state)
 
-    def title(self, uid: str) -> str:
+    def title(self, uid: str, lang: str = DEFAULT) -> str:
         u = self.d["users"][uid]
         if u["hk"]:
-            return HACKER
+            return t("suruv-hacker", lang)
         if self.ranking()[0][0] == uid and u["g"] > 0:
-            return "Bosh cho'pon 👑"
-        return next(t for limit, t in TITLES if u["g"] >= limit)
+            return t("suruv-title-top", lang)
+        return t(next(key for limit, key in TITLES if u["g"] >= limit), lang)
 
     def chat(self, uid: int) -> str | None:
         u = self.d["users"].get(str(uid))

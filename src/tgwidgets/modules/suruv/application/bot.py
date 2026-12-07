@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from tgwidgets.i18n import t
 from tgwidgets.modules.state.infrastructure.store import Store
 from tgwidgets.modules.suruv.domain.game import REQUEST, Game, _dump
 from tgwidgets.modules.telegram.infrastructure.api import ApiError, BotApi
@@ -56,7 +57,7 @@ class SuruvBot:
             self.api.call(
                 "sendMessage",
                 chat_id=msg["chat"]["id"],
-                text="🐺 Bo'ri hodisasi boshlandi (10 daqiqa).",
+                text=t("suruv-wolf-started"),
             )
 
     def send(self, chat_id: int, uid: int) -> dict[str, Any]:
@@ -96,7 +97,11 @@ class SuruvBot:
         # Work on a copy: the store only takes the result once the edit succeeded.
         trial = Game(copy.deepcopy(self.store.data), self.rng)
         res = trial.hand_in(
-            user["id"], name.strip() or "Cho'pon", int(m[1]), int(m[2]), self.clock()
+            user["id"],
+            name.strip() or t("suruv-default-name"),
+            int(m[1]),
+            int(m[2]),
+            self.clock(),
         )
         try:
             if "chat" in q and "message_id" in q:

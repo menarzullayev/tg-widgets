@@ -19,13 +19,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
+from tgwidgets.i18n import t
 from tgwidgets.modules.state.infrastructure.store import Store
 from tgwidgets.modules.telegram.infrastructure.api import ApiError, BotApi
 from tgwidgets.modules.widget.domain.widget import check_data, load
 
 log = logging.getLogger(__name__)
 
-CAPTION = "🏡 Dacha — 21-noyabr, 19:00. Borasizmi?"
+CAPTION = t("dacha-caption")
 SHARED_EDIT_INTERVAL = 1.0  # a shared widget takes at most one edit per second
 
 
