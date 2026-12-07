@@ -1,4 +1,5 @@
 """Widget limits from https://core.telegram.org/bots/widgets#limits."""
+
 from __future__ import annotations
 
 import zlib

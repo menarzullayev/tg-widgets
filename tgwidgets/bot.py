@@ -8,6 +8,7 @@ The widget asks with request("go:1") / request("go:0"); the bot edits both
 states and answers. Per the widget docs, a user's answer is committed to our
 store only after the edit went through.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -31,8 +32,14 @@ def _json(obj) -> str:
 
 
 class WidgetBot:
-    def __init__(self, api: BotApi, store: Store, widget_path: str | Path,
-                 clock=time.monotonic, sleep=time.sleep):
+    def __init__(
+        self,
+        api: BotApi,
+        store: Store,
+        widget_path: str | Path,
+        clock=time.monotonic,
+        sleep=time.sleep,
+    ):
         self.api = api
         self.store = store
         self.widget_path = Path(widget_path)
@@ -71,14 +78,23 @@ class WidgetBot:
 
         if shared and shared.get("hash") == digest:
             return self.api.call(
-                "sendSharedWidget", chat_id=chat_id, widget_id=shared["widget_id"],
-                chat_data=chat_data, caption=CAPTION,
+                "sendSharedWidget",
+                chat_id=chat_id,
+                widget_id=shared["widget_id"],
+                chat_data=chat_data,
+                caption=CAPTION,
             )
         # First send, or the HTML changed: a shared widget's code is fixed,
         # so a new layout needs a new shared widget.
         msg = self.api.call(
-            "sendWidget", chat_id=chat_id, html=html, is_shared=True, allow_queries=True,
-            public_data=_json({"n": self.going()}), chat_data=chat_data, caption=CAPTION,
+            "sendWidget",
+            chat_id=chat_id,
+            html=html,
+            is_shared=True,
+            allow_queries=True,
+            public_data=_json({"n": self.going()}),
+            chat_data=chat_data,
+            caption=CAPTION,
         )
         self.store.data["shared"] = {"hash": digest, "widget_id": msg["widget"]["id"]}
         self.store.save()
@@ -93,8 +109,11 @@ class WidgetBot:
         uid = str(q["from"]["id"])
         try:
             if "chat" in q and "message_id" in q:
-                self._edit(chat_id=q["chat"]["id"], message_id=q["message_id"],
-                           chat_data=_json({"me": want}))
+                self._edit(
+                    chat_id=q["chat"]["id"],
+                    message_id=q["message_id"],
+                    chat_data=_json({"me": want}),
+                )
             new_rsvp = {**self.rsvp, uid: want}
             widget_id = q.get("widget_id") or self.store.data.get("shared", {}).get("widget_id")
             if widget_id:
@@ -120,8 +139,9 @@ class WidgetBot:
         if wait > 0:
             self._sleep(wait)
         try:
-            self.api.call("editSharedWidgetData", widget_id=widget_id,
-                          public_data=public_data, cache_time=5)
+            self.api.call(
+                "editSharedWidgetData", widget_id=widget_id, public_data=public_data, cache_time=5
+            )
         except ApiError as e:
             if not e.not_modified:
                 raise

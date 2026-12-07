@@ -5,6 +5,7 @@ draws everything, so this checks layout and logic only, not the sandbox.
 The stub answers request() with "ok" and applies the vote to its own state, so
 the buttons can be tried by hand.
 """
+
 from __future__ import annotations
 
 import json
@@ -37,7 +38,9 @@ request:function(d){window.__requests=(window.__requests||[]).concat(d);
 </script><div id="bubble">"""
 
 
-def build(widget: Path, out: Path, chat_data: str | None = None, public_data: str | None = '{"n":3}') -> Path:
+def build(
+    widget: Path, out: Path, chat_data: str | None = None, public_data: str | None = '{"n":3}'
+) -> Path:
     state = json.dumps({"chatData": chat_data, "publicData": public_data})
     html = STUB.replace("__STATE__", state) + widget.read_text("utf-8") + "</div>"
     out.parent.mkdir(parents=True, exist_ok=True)

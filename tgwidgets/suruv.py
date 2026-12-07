@@ -9,6 +9,7 @@ over the cap is allowed but earns the "Haker cho'pon" title (the owner's
 Shared state (public_data) is the flock, the active event and the top five;
 chat state (chat_data) is the viewer's own numbers.
 """
+
 from __future__ import annotations
 
 import copy
@@ -29,19 +30,24 @@ log = logging.getLogger(__name__)
 
 TASHKENT = timezone(timedelta(hours=5))
 START_FLOCK = 12
-FEED_PER_SHEEP = 50          # a lamb needs FEED_PER_SHEEP * flock feed
-HUNGER_PER_HOUR = 0.02       # share of a lamb's feed the flock eats per hour
-BASE_CAP = 300               # feed allowed on top of the time-based cap
-RATE_CAP = 60                # feed per second since the member's last hand-in
-WINDOW = 2 * 3600            # longest gap the time-based cap counts
+FEED_PER_SHEEP = 50  # a lamb needs FEED_PER_SHEEP * flock feed
+HUNGER_PER_HOUR = 0.02  # share of a lamb's feed the flock eats per hour
+BASE_CAP = 300  # feed allowed on top of the time-based cap
+RATE_CAP = 60  # feed per second since the member's last hand-in
+WINDOW = 2 * 3600  # longest gap the time-based cap counts
 DAILY_CAP = 20000
 DEFENCE_CAP = 60
 EVENT_SECONDS = 600
 EVENT_COOLDOWN = 3 * 3600
-EVENT_CHANCE = 1 / 40        # per tick once the cooldown has passed
-RETURN_AFTER = 24 * 3600     # sheep that ran off come back after this
+EVENT_CHANCE = 1 / 40  # per tick once the cooldown has passed
+RETURN_AFTER = 24 * 3600  # sheep that ran off come back after this
 HACKER = "Haker cho'pon 🕶️"
-TITLES = [(10000, "Ustoz cho'pon"), (2000, "Tajribali cho'pon"), (500, "Cho'pon"), (0, "Cho'pon bola")]
+TITLES = [
+    (10000, "Ustoz cho'pon"),
+    (2000, "Tajribali cho'pon"),
+    (500, "Cho'pon"),
+    (0, "Cho'pon bola"),
+]
 REQUEST = re.compile(r"^g:(\d{1,7}):(\d{1,4})$")
 
 
@@ -57,9 +63,18 @@ class Game:
     def __init__(self, data: dict, rng=random.random):
         self.d = data
         self.rng = rng
-        for k, v in (("flock", START_FLOCK), ("pool", 0.0), ("lambs", 0), ("users", {}),
-                     ("event", None), ("last_event", 0.0), ("runaway", []), ("day", ""),
-                     ("today", []), ("fed_at", None)):
+        for k, v in (
+            ("flock", START_FLOCK),
+            ("pool", 0.0),
+            ("lambs", 0),
+            ("users", {}),
+            ("event", None),
+            ("last_event", 0.0),
+            ("runaway", []),
+            ("day", ""),
+            ("today", []),
+            ("fed_at", None),
+        ):
             data.setdefault(k, v)
 
     # -- flock -------------------------------------------------------------
@@ -90,8 +105,20 @@ class Game:
         self._hunger(now)
         self._roll_day(now)
         today = _day(now)
-        u = d["users"].setdefault(str(uid), {"g": 0, "st": 0, "ld": "", "lm": 0, "df": 0,
-                                             "hk": False, "last": None, "dd": "", "dt": 0})
+        u = d["users"].setdefault(
+            str(uid),
+            {
+                "g": 0,
+                "st": 0,
+                "ld": "",
+                "lm": 0,
+                "df": 0,
+                "hk": False,
+                "last": None,
+                "dd": "",
+                "dt": 0,
+            },
+        )
         u["n"] = name
         elapsed = WINDOW if u["last"] is None else min(WINDOW, max(0.0, now - u["last"]))
         used_today = u["dt"] if u["dd"] == today else 0
@@ -186,8 +213,14 @@ class Game:
         badges = self._leaders()
         top = [[u["n"], u["g"], badges.get(uid, "")] for uid, u in self.ranking()[:5]]
         e = self.d["event"] if self.event_active(now) else None
-        state = {"s": self.d["flock"], "f": self.feed_pct(), "l": self.d["lambs"], "d": len(self.d["today"]),
-                 "e": {"u": int(e["until"]), "n": e["need"], "h": len(e["who"])} if e else None, "top": top}
+        state = {
+            "s": self.d["flock"],
+            "f": self.feed_pct(),
+            "l": self.d["lambs"],
+            "d": len(self.d["today"]),
+            "e": {"u": int(e["until"]), "n": e["need"], "h": len(e["who"])} if e else None,
+            "top": top,
+        }
         # Names are user-controlled and the state has a hard 1024-byte limit:
         # shorten names, then drop rows, until it fits.
         for cut in (16, 10, 6):
@@ -211,12 +244,22 @@ class Game:
         u = self.d["users"].get(str(uid))
         if not u:
             return None
-        return _dump({"g": u["g"], "st": u["st"], "lm": u["lm"], "df": u["df"], "t": self.title(str(uid))})
+        return _dump(
+            {"g": u["g"], "st": u["st"], "lm": u["lm"], "df": u["df"], "t": self.title(str(uid))}
+        )
 
 
 class SuruvBot:
-    def __init__(self, api: BotApi, store: Store, widget_path: str | Path, owner_id: int | None = None,
-                 clock=time.time, sleep=time.sleep, rng=random.random):
+    def __init__(
+        self,
+        api: BotApi,
+        store: Store,
+        widget_path: str | Path,
+        owner_id: int | None = None,
+        clock=time.time,
+        sleep=time.sleep,
+        rng=random.random,
+    ):
         self.api, self.store, self.widget_path = api, store, Path(widget_path)
         self.owner_id, self.clock, self.sleep, self.rng = owner_id, clock, sleep, rng
         self.game = Game(store.data, rng)
@@ -240,7 +283,11 @@ class SuruvBot:
             self.game.start_event(self.clock())
             self.dirty = True
             self.store.save()
-            self.api.call("sendMessage", chat_id=msg["chat"]["id"], text="🐺 Bo'ri hodisasi boshlandi (10 daqiqa).")
+            self.api.call(
+                "sendMessage",
+                chat_id=msg["chat"]["id"],
+                text="🐺 Bo'ri hodisasi boshlandi (10 daqiqa).",
+            )
 
     def send(self, chat_id: int, uid: int) -> dict:
         html = load(self.widget_path)
@@ -248,11 +295,22 @@ class SuruvBot:
         shared = self.store.data.get("shared")
         now = self.clock()
         if shared and shared.get("hash") == digest:
-            msg = self.api.call("sendSharedWidget", chat_id=chat_id, widget_id=shared["widget_id"],
-                                chat_data=self.game.chat(uid))
+            msg = self.api.call(
+                "sendSharedWidget",
+                chat_id=chat_id,
+                widget_id=shared["widget_id"],
+                chat_data=self.game.chat(uid),
+            )
         else:
-            msg = self.api.call("sendWidget", chat_id=chat_id, html=html, is_shared=True, allow_queries=True,
-                                public_data=self.game.public(now), chat_data=self.game.chat(uid))
+            msg = self.api.call(
+                "sendWidget",
+                chat_id=chat_id,
+                html=html,
+                is_shared=True,
+                allow_queries=True,
+                public_data=self.game.public(now),
+                chat_data=self.game.chat(uid),
+            )
             self.store.data["shared"] = {"hash": digest, "widget_id": msg["widget"]["id"]}
             self.store.save()
         return msg
@@ -262,13 +320,21 @@ class SuruvBot:
         if not m:
             return self._answer(q, {"ok": 0})
         user = q["from"]
-        name = (user.get("first_name") or "") + (" " + user["last_name"] if user.get("last_name") else "")
+        name = (user.get("first_name") or "") + (
+            " " + user["last_name"] if user.get("last_name") else ""
+        )
         # Work on a copy: the store only takes the result once the edit succeeded.
         trial = Game(copy.deepcopy(self.store.data), self.rng)
-        res = trial.hand_in(user["id"], name.strip() or "Cho'pon", int(m[1]), int(m[2]), self.clock())
+        res = trial.hand_in(
+            user["id"], name.strip() or "Cho'pon", int(m[1]), int(m[2]), self.clock()
+        )
         try:
             if "chat" in q and "message_id" in q:
-                self._edit(chat_id=q["chat"]["id"], message_id=q["message_id"], chat_data=trial.chat(user["id"]))
+                self._edit(
+                    chat_id=q["chat"]["id"],
+                    message_id=q["message_id"],
+                    chat_data=trial.chat(user["id"]),
+                )
         except ApiError as e:
             log.warning("chat_data edit failed: %s", e)
             return self._answer(q, {"ok": 0})
@@ -293,8 +359,12 @@ class SuruvBot:
         if wait > 0:
             self.sleep(wait)
         try:
-            self.api.call("editSharedWidgetData", widget_id=shared["widget_id"],
-                          public_data=self.game.public(self.clock()), cache_time=5)
+            self.api.call(
+                "editSharedWidgetData",
+                widget_id=shared["widget_id"],
+                public_data=self.game.public(self.clock()),
+                cache_time=5,
+            )
         except ApiError as e:
             if not e.not_modified:
                 log.warning("shared edit failed, will retry: %s", e)

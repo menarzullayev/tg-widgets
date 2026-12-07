@@ -53,8 +53,17 @@ def env(tmp_path):
 
 
 def query(data, uid=7, qid="q1"):
-    return {"widget_query": {"id": qid, "from": {"id": uid}, "chat": {"id": uid},
-                             "message_id": 50, "widget_id": "W1", "data": data, "chat_instance": "1"}}
+    return {
+        "widget_query": {
+            "id": qid,
+            "from": {"id": uid},
+            "chat": {"id": uid},
+            "message_id": 50,
+            "widget_id": "W1",
+            "data": data,
+            "chat_instance": "1",
+        }
+    }
 
 
 def start(uid):
@@ -111,7 +120,8 @@ def test_failed_edit_does_not_commit_and_answers_err(env):
 def test_not_modified_counts_as_done(env):
     api, store, bot, _ = env
     api.fail["editMessageWidgetData"] = ApiError(
-        "editMessageWidgetData", 400, "Bad Request: message is not modified")
+        "editMessageWidgetData", 400, "Bad Request: message is not modified"
+    )
     bot.handle(query("go:1"))
     assert store.data["rsvp"] == {"7": True}
     assert api.last("answerWidgetQuery")["data"] == "ok"

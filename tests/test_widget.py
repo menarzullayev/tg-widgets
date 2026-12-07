@@ -4,7 +4,13 @@ from pathlib import Path
 import pytest
 
 from tgwidgets.widget import (
-    MAX_COMPRESSED_BYTES, MAX_DATA_BYTES, MAX_HTML_BYTES, WidgetError, check_data, check_html, load,
+    MAX_COMPRESSED_BYTES,
+    MAX_DATA_BYTES,
+    MAX_HTML_BYTES,
+    WidgetError,
+    check_data,
+    check_html,
+    load,
 )
 
 WIDGETS = Path(__file__).resolve().parent.parent / "widgets"
