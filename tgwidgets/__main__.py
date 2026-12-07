@@ -1,8 +1,9 @@
 """Usage:
-    python -m tgwidgets run [suruv|dacha]  long polling, token from .env (BOT_TOKEN)
-    python -m tgwidgets check FILE...    widget size check, as the server counts it
-    python -m tgwidgets preview FILE     browser preview with a stub TelegramWidget
+python -m tgwidgets run [suruv|dacha]  long polling, token from .env (BOT_TOKEN)
+python -m tgwidgets check FILE...    widget size check, as the server counts it
+python -m tgwidgets preview FILE     browser preview with a stub TelegramWidget
 """
+
 from __future__ import annotations
 
 import logging
@@ -12,8 +13,8 @@ from pathlib import Path
 
 from .api import ApiError, BotApi
 from .bot import WidgetBot
-from .suruv import SuruvBot
 from .store import Store
+from .suruv import SuruvBot
 from .widget import MAX_COMPRESSED_BYTES, WidgetError, check_html
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,8 +55,12 @@ def run(app: str = "suruv") -> int:
         bot = WidgetBot(api, Store(ROOT / "data" / "state.json"), ROOT / "widgets" / "dacha.html")
     else:
         owner = os.environ.get("OWNER_ID")
-        bot = SuruvBot(api, Store(ROOT / "data" / "suruv.json"), ROOT / "widgets" / "suruv.html",
-                       owner_id=int(owner) if owner else None)
+        bot = SuruvBot(
+            api,
+            Store(ROOT / "data" / "suruv.json"),
+            ROOT / "widgets" / "suruv.html",
+            owner_id=int(owner) if owner else None,
+        )
     offset = None
     while True:
         try:
@@ -86,6 +91,7 @@ def main(argv: list[str]) -> int:
         return run(argv[1] if argv[1:] else "suruv")
     if argv[:1] == ["preview"] and argv[1:]:
         from .preview import build
+
         src = Path(argv[1])
         print(build(src, ROOT / "build" / f"preview-{src.stem}.html"))
         return 0

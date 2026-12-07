@@ -47,3 +47,12 @@ The preview checks layout and logic in a normal browser. It does not enforce the
 widget sandbox, so anything outside the profile in
 [docs/telegram-widgets.md](docs/telegram-widgets.md) (no `input`, no `vh`, no
 network, no keyboard) is still the author's job.
+
+## Develop
+
+```powershell
+uv sync --all-groups
+uv run ruff check .
+uv run mypy
+uv run pytest -q
+```

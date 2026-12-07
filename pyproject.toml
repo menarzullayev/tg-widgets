@@ -1,0 +1,76 @@
+[project]
+name = "tg-widgets"
+version = "0.1.0"
+description = "Telegram inline widgets and the Suruv.ai bot"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "diff-cover==12.0.0",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# shortcut: the package still sits at the repository root; it moves to src/ in the L3 pull request.
+module-name = "tgwidgets"
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = [".", "tests"]
+
+[tool.ruff.lint]
+# Uzbek texts use ‘ ’ and – as normal punctuation, not as look-alike ASCII.
+allowed-confusables = ["‘", "’", "–", "ʻ", "ʼ", "´"]
+select = [
+    "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "S", "ASYNC", "RUF", "PT", "T20",
+    "DTZ", "TID",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# shortcut: tests use compound asserts and unused unpacked fixtures; split them when the tests are typed.
+"tests/**" = ["S101", "PT018", "RUF059"]
+# CLI entry point prints to the terminal by design.
+"tgwidgets/__main__.py" = ["T201"]
+# The Bot API URL comes from the BOT_TOKEN configuration, never from user input.
+"tgwidgets/api.py" = ["S310"]
+# The preview page embeds minified JavaScript; line length is part of the widget output.
+"tgwidgets/preview.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["tgwidgets", "tests"]
+
+# shortcut: temporary exceptions while the package and tests are typed (0007.6). Remove each entry
+# when its module is clean.
+[[tool.mypy.overrides]]
+module = ["tgwidgets.api", "tgwidgets.bot", "tgwidgets.suruv", "tgwidgets.__main__", "test_bot", "test_suruv", "test_widget"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disable_error_code = ["no-any-return", "arg-type", "assignment", "type-arg"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --import-mode=importlib --strict-markers"
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["db: needs a real database server (TEST_DATABASE_URL)"]
+
+[tool.coverage.run]
+source = ["tgwidgets"]
+branch = true
+omit = ["tests/*"]

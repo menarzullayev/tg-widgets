@@ -3,6 +3,7 @@
 Bot API 10.4 (2026-11-09) added widgets; client libraries do not know the new
 methods yet, so this calls the HTTP API directly.
 """
+
 from __future__ import annotations
 
 import json

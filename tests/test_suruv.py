@@ -6,8 +6,17 @@ import pytest
 from tgwidgets.api import ApiError
 from tgwidgets.store import Store
 from tgwidgets.suruv import (
-    BASE_CAP, DAILY_CAP, DEFENCE_CAP, FEED_PER_SHEEP, HACKER, RATE_CAP, RETURN_AFTER, START_FLOCK,
-    Game, SuruvBot, _dump,
+    BASE_CAP,
+    DAILY_CAP,
+    DEFENCE_CAP,
+    FEED_PER_SHEEP,
+    HACKER,
+    RATE_CAP,
+    RETURN_AFTER,
+    START_FLOCK,
+    Game,
+    SuruvBot,
+    _dump,
 )
 from tgwidgets.widget import MAX_DATA_BYTES
 
@@ -21,6 +30,7 @@ def game(rng=lambda: 0.9):
 
 
 # -- caps and the hacker title ---------------------------------------------
+
 
 def test_first_hand_in_within_cap_is_accepted():
     g = game()
@@ -60,6 +70,7 @@ def test_defence_over_cap_is_hacking_and_counts_only_during_events():
 
 # -- flock -------------------------------------------------------------------
 
+
 def test_enough_feed_brings_a_numbered_lamb():
     g = game()
     need = FEED_PER_SHEEP * START_FLOCK
@@ -86,6 +97,7 @@ def test_streak_grows_on_consecutive_days_and_resets_after_a_gap():
 
 # -- events --------------------------------------------------------------------
 
+
 def test_failed_defence_loses_sheep_that_come_back_later():
     g = game(rng=lambda: 0.1)  # < 0.5: two sheep run off
     g.start_event(T0)
@@ -107,6 +119,7 @@ def test_successful_defence_loses_nothing():
 
 # -- views ---------------------------------------------------------------------
 
+
 def test_public_state_fits_1024_bytes_with_long_names():
     g = game()
     long_name = "Ж" * 64 + " " + "Ж" * 64  # Telegram's longest first + last name, 2-byte letters
@@ -127,6 +140,7 @@ def test_public_state_shows_only_an_active_event():
 
 
 # -- bot glue --------------------------------------------------------------------
+
 
 class FakeApi:
     def __init__(self):
@@ -161,13 +175,29 @@ class Clock:
 @pytest.fixture
 def bot(tmp_path):
     api, clock = FakeApi(), Clock()
-    b = SuruvBot(api, Store(tmp_path / "s.json"), WIDGET, owner_id=42, clock=clock, sleep=clock.sleep, rng=lambda: 0.9)
+    b = SuruvBot(
+        api,
+        Store(tmp_path / "s.json"),
+        WIDGET,
+        owner_id=42,
+        clock=clock,
+        sleep=clock.sleep,
+        rng=lambda: 0.9,
+    )
     return b, api, clock
 
 
 def q(data, uid=7):
-    return {"widget_query": {"id": "q", "from": {"id": uid, "first_name": "Ann"}, "chat": {"id": uid},
-                             "message_id": 9, "data": data, "chat_instance": "1"}}
+    return {
+        "widget_query": {
+            "id": "q",
+            "from": {"id": uid, "first_name": "Ann"},
+            "chat": {"id": uid},
+            "message_id": 9,
+            "data": data,
+            "chat_instance": "1",
+        }
+    }
 
 
 def answer(api):
@@ -203,7 +233,9 @@ def test_malformed_request_changes_nothing(bot, data):
 
 def test_failed_chat_edit_commits_nothing(bot):
     b, api, _ = bot
-    api.fail["editMessageWidgetData"] = ApiError("editMessageWidgetData", 400, "Bad Request: message to edit not found")
+    api.fail["editMessageWidgetData"] = ApiError(
+        "editMessageWidgetData", 400, "Bad Request: message to edit not found"
+    )
     b.handle(q("g:50:0"))
     assert answer(api) == {"ok": 0}
     assert not b.store.data.get("users") and not b.dirty
@@ -213,7 +245,9 @@ def test_failed_shared_edit_stays_dirty_for_retry(bot):
     b, api, _ = bot
     b.handle({"message": {"chat": {"id": 1}, "from": {"id": 1}, "text": "/start"}})
     b.handle(q("g:50:0"))
-    api.fail["editSharedWidgetData"] = ApiError("editSharedWidgetData", 429, "Too Many Requests: retry after 1")
+    api.fail["editSharedWidgetData"] = ApiError(
+        "editSharedWidgetData", 429, "Too Many Requests: retry after 1"
+    )
     b.flush()
     assert b.dirty
 
@@ -230,5 +264,5 @@ def test_event_line_does_not_reuse_the_wolf_class():
     # Regression: #ev got class "w", the absolutely positioned wolf class,
     # and the event text was drawn over the flock numbers in Telegram.
     html = WIDGET.read_text("utf-8")
-    assert '.w{' in html and 'className=ev()?"a"' in html
-    assert '#ev.w' not in html and 'ev()?"w"' not in html
+    assert ".w{" in html and 'className=ev()?"a"' in html
+    assert "#ev.w" not in html and 'ev()?"w"' not in html

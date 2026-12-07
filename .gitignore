@@ -3,3 +3,6 @@ data/
 build/
 __pycache__/
 .pytest_cache/
+
+coverage.xml
+.coverage
