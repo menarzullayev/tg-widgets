@@ -34,11 +34,18 @@ def test_tick_pings_plain_when_healthy_and_fail_when_silent() -> None:
     assert hb.tick() == ""
     hb.clock = lambda: 2000.0
     assert hb.tick() == "/fail"
-    assert rec.urls == [URL, URL + "/fail"]
+    assert rec.urls == [URL + "?create=1", URL + "/fail?create=1"]
 
 
 def test_check_url_uses_slug_and_key_only() -> None:
     assert heartbeat.check_url(KEY) == URL
+
+
+def test_every_ping_carries_create_last() -> None:
+    for suffix in ("", "/start", "/fail"):
+        url = heartbeat.ping_url(URL, suffix)
+        assert url == f"{URL}{suffix}?create=1"
+        assert url.count("?") == 1
 
 
 def test_ping_failure_is_logged_not_raised(
@@ -71,7 +78,7 @@ def test_start_pings_and_stops_with_the_key(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(errors, "init", lambda dsn: False)
     rec = Recorder()
     stop = monitoring.start({"HC_PING_KEY": KEY}, lambda: 0.0, lambda: 0.0, send_ping=rec)
-    assert rec.urls[0] == URL + "/start"
+    assert rec.urls[0] == URL + "/start?create=1"
     assert callable(stop)
     stop()
 

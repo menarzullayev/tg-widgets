@@ -18,8 +18,12 @@ MAX_SILENCE = 300.0  # last good Telegram call older than this means unhealthy
 
 
 def check_url(key: str) -> str:
-    # ?create=1 creates the check on the first ping; period and grace are set in the UI.
     return f"https://hc-ping.com/{key}/{SLUG}"
+
+
+def ping_url(base: str, suffix: str) -> str:
+    # ?create=1 comes last: /start and /fail are path suffixes, the query belongs to the whole URL.
+    return f"{base}{suffix}?create=1"
 
 
 def is_healthy(last_telegram_ok: float, now: float) -> bool:
@@ -50,11 +54,11 @@ class Heartbeat:
     def tick(self) -> str:
         """Send one ping and return its suffix: "" when healthy, "/fail" when not."""
         suffix = "" if is_healthy(self.last_ok(), self.clock()) else "/fail"
-        self.send_ping(self.url + suffix)
+        self.send_ping(ping_url(self.url, suffix))
         return suffix
 
     def start(self, stop: threading.Event) -> threading.Thread:
-        self.send_ping(self.url + "/start")
+        self.send_ping(ping_url(self.url, "/start"))
 
         def loop() -> None:
             while not stop.wait(INTERVAL):
