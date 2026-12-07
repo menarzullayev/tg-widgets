@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from typing import Any
 
 
 class ApiError(Exception):
@@ -29,14 +30,14 @@ class BotApi:
         self._url = f"{base}/bot{token}/"
         self._timeout = timeout
 
-    def call(self, method: str, **params):
+    def call(self, method: str, **params: Any) -> Any:
         body = json.dumps({k: v for k, v in params.items() if v is not None}).encode()
         req = urllib.request.Request(
             self._url + method, data=body, headers={"Content-Type": "application/json"}
         )
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
-                payload = json.load(resp)
+                payload: dict[str, Any] = json.load(resp)
         except urllib.error.HTTPError as e:
             payload = json.load(e)
         if not payload.get("ok"):

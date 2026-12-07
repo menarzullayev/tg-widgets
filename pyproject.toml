@@ -21,14 +21,12 @@ requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# shortcut: the package still sits at the repository root; it moves to src/ in the L3 pull request.
 module-name = "tgwidgets"
-module-root = ""
 
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-src = [".", "tests"]
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 # Uzbek texts use ‘ ’ and – as normal punctuation, not as look-alike ASCII.
@@ -39,38 +37,29 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# shortcut: tests use compound asserts and unused unpacked fixtures; split them when the tests are typed.
+# Tests keep compound asserts and fixtures that are unpacked for readability.
 "tests/**" = ["S101", "PT018", "RUF059"]
 # CLI entry point prints to the terminal by design.
-"tgwidgets/__main__.py" = ["T201"]
+"src/tgwidgets/__main__.py" = ["T201"]
 # The Bot API URL comes from the BOT_TOKEN configuration, never from user input.
-"tgwidgets/api.py" = ["S310"]
+"src/tgwidgets/api.py" = ["S310"]
 # The preview page embeds minified JavaScript; line length is part of the widget output.
-"tgwidgets/preview.py" = ["E501"]
+"src/tgwidgets/preview.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["tgwidgets", "tests"]
-
-# shortcut: temporary exceptions while the package and tests are typed (0007.6). Remove each entry
-# when its module is clean.
-[[tool.mypy.overrides]]
-module = ["tgwidgets.api", "tgwidgets.bot", "tgwidgets.suruv", "tgwidgets.__main__", "test_bot", "test_suruv", "test_widget"]
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-disallow_untyped_calls = false
-disable_error_code = ["no-any-return", "arg-type", "assignment", "type-arg"]
+files = ["src/tgwidgets", "tests"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --import-mode=importlib --strict-markers"
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["db: needs a real database server (TEST_DATABASE_URL)"]
 
 [tool.coverage.run]
-source = ["tgwidgets"]
+source = ["src/tgwidgets"]
 branch = true
 omit = ["tests/*"]
