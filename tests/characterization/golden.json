@@ -193,28 +193,22 @@
  },
  "widget_sizes": {
   "widgets/dacha.html": [
-   2936,
-   1290
+   2936
   ],
   "widgets/proto/1-hazil.html": [
-   3663,
-   1855
+   3663
   ],
   "widgets/proto/2-kawaii.html": [
-   4196,
-   1966
+   4196
   ],
   "widgets/proto/3-piksel.html": [
-   3604,
-   1731
+   3604
   ],
   "widgets/proto/4-minimal.html": [
-   3152,
-   1369
+   3152
   ],
   "widgets/suruv.html": [
-   7962,
-   3416
+   7962
   ]
  }
 }

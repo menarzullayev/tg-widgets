@@ -73,8 +73,10 @@ def _query(data: str, uid: int, qid: str) -> dict[str, Any]:
 def widget_sizes() -> dict[str, list[int]]:
     sizes: dict[str, list[int]] = {}
     for path in sorted((ROOT / "widgets").rglob("*.html")):
-        raw, packed = check_html(path.read_text("utf-8"))
-        sizes[str(path.relative_to(ROOT)).replace("\\", "/")] = [raw, packed]
+        # Raw size only: the zlib size differs by a few bytes between platforms; the 4 KB limit
+        # is enforced by tests/test_widget.py, not by this record.
+        raw, _packed = check_html(path.read_text("utf-8"))
+        sizes[str(path.relative_to(ROOT)).replace("\\", "/")] = [raw]
     return sizes
 
 
