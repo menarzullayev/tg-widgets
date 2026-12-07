@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tgwidgets.widget import (
+from tgwidgets.modules.widget.domain.widget import (
     MAX_COMPRESSED_BYTES,
     MAX_DATA_BYTES,
     MAX_HTML_BYTES,

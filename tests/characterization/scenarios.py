@@ -10,11 +10,11 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from tgwidgets.api import ApiError, BotApi
-from tgwidgets.bot import WidgetBot
-from tgwidgets.store import Store
-from tgwidgets.suruv import SuruvBot
-from tgwidgets.widget import check_html
+from tgwidgets.modules.dacha.application.bot import WidgetBot
+from tgwidgets.modules.state.infrastructure.store import Store
+from tgwidgets.modules.suruv.application.bot import SuruvBot
+from tgwidgets.modules.telegram.infrastructure.api import ApiError, BotApi
+from tgwidgets.modules.widget.domain.widget import check_html
 
 ROOT = Path(__file__).resolve().parents[2]
 CHAT = 100

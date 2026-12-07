@@ -19,9 +19,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
-from .api import ApiError, BotApi
-from .store import Store
-from .widget import check_data, load
+from tgwidgets.modules.state.infrastructure.store import Store
+from tgwidgets.modules.telegram.infrastructure.api import ApiError, BotApi
+from tgwidgets.modules.widget.domain.widget import check_data, load
 
 log = logging.getLogger(__name__)
 
