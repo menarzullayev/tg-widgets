@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Telegram inline widgets and the Suruv.ai bot"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
-dependencies = []
+dependencies = [
+    "fluent-runtime==0.4.0",
+    "sentry-sdk==3.0.1",
+]
 
 [dependency-groups]
 dev = [
@@ -40,11 +43,11 @@ select = [
 # Tests keep compound asserts and fixtures that are unpacked for readability.
 "tests/**" = ["S101", "PT018", "RUF059"]
 # CLI entry point prints to the terminal by design.
-"src/tgwidgets/__main__.py" = ["T201"]
+"src/tgwidgets/runtime/cli.py" = ["T201"]
 # The Bot API URL comes from the BOT_TOKEN configuration, never from user input.
-"src/tgwidgets/api.py" = ["S310"]
+"src/tgwidgets/modules/telegram/infrastructure/api.py" = ["S310"]
 # The preview page embeds minified JavaScript; line length is part of the widget output.
-"src/tgwidgets/preview.py" = ["E501"]
+"src/tgwidgets/modules/preview/presentation/preview.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -54,7 +57,7 @@ files = ["src/tgwidgets", "tests"]
 [tool.pytest.ini_options]
 addopts = "-ra --import-mode=importlib --strict-markers"
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["db: needs a real database server (TEST_DATABASE_URL)"]

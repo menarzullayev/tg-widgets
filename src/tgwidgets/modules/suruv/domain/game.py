@@ -12,21 +12,16 @@ chat state (chat_data) is the viewer's own numbers.
 
 from __future__ import annotations
 
-import copy
-import hashlib
 import json
 import logging
 import random
 import re
-import time
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 
-from .api import ApiError, BotApi
-from .store import Store
-from .widget import MAX_DATA_BYTES, load
+from tgwidgets.i18n import DEFAULT, t
+from tgwidgets.modules.widget.domain.widget import MAX_DATA_BYTES
 
 log = logging.getLogger(__name__)
 
@@ -43,12 +38,12 @@ EVENT_SECONDS = 600
 EVENT_COOLDOWN = 3 * 3600
 EVENT_CHANCE = 1 / 40  # per tick once the cooldown has passed
 RETURN_AFTER = 24 * 3600  # sheep that ran off come back after this
-HACKER = "Haker cho'pon 🕶️"
+HACKER = t("suruv-hacker")
 TITLES = [
-    (10000, "Ustoz cho'pon"),
-    (2000, "Tajribali cho'pon"),
-    (500, "Cho'pon"),
-    (0, "Cho'pon bola"),
+    (10000, "suruv-title-master"),
+    (2000, "suruv-title-experienced"),
+    (500, "suruv-title-shepherd"),
+    (0, "suruv-title-kid"),
 ]
 REQUEST = re.compile(r"^g:(\d{1,7}):(\d{1,4})$")
 
@@ -102,7 +97,9 @@ class Game:
         return bool(e) and e["until"] > now
 
     # -- actions -----------------------------------------------------------
-    def hand_in(self, uid: int, name: str, feed: int, defence: int, now: float) -> dict[str, Any]:
+    def hand_in(
+        self, uid: int, name: str, feed: int, defence: int, now: float, lang: str = DEFAULT
+    ) -> dict[str, Any]:
         d = self.d
         self._hunger(now)
         self._roll_day(now)
@@ -156,14 +153,21 @@ class Game:
             if str(uid) not in e["who"]:
                 e["who"].append(str(uid))
 
-        parts = [f"+{accepted} 🌿"] if accepted else []
+        parts = [t("suruv-feed", lang, feed=str(accepted))] if accepted else []
         if counted_def:
-            parts.append(f"🛡 {counted_def}")
+            parts.append(t("suruv-defence", lang, defence=str(counted_def)))
         if born:
-            parts.append("🍼 qo'zi #" + ", #".join(map(str, born)) + " tug'ildi!")
-        msg = "Rahmat! " + " · ".join(parts) if parts else "Rahmat!"
+            numbers = ", ".join(f"#{n}" for n in born)
+            parts.append(t("suruv-born", lang, numbers=numbers))
+        msg = (
+            t("suruv-thanks-with", lang, parts=" · ".join(parts))
+            if parts
+            else t("suruv-thanks", lang)
+        )
         if hacker:
-            msg = f"Limitdan oshdingiz: {accepted} qabul qilindi. Endi siz {HACKER}"
+            msg = t(
+                "suruv-over-limit", lang, accepted=str(accepted), hacker=t("suruv-hacker", lang)
+            )
         return {"accepted": accepted, "born": born, "hacker": hacker, "msg": msg}
 
     def start_event(self, now: float) -> None:
@@ -234,13 +238,13 @@ class Game:
             top.pop()
         return _dump(state)
 
-    def title(self, uid: str) -> str:
+    def title(self, uid: str, lang: str = DEFAULT) -> str:
         u = self.d["users"][uid]
         if u["hk"]:
-            return HACKER
+            return t("suruv-hacker", lang)
         if self.ranking()[0][0] == uid and u["g"] > 0:
-            return "Bosh cho'pon 👑"
-        return next(t for limit, t in TITLES if u["g"] >= limit)
+            return t("suruv-title-top", lang)
+        return t(next(key for limit, key in TITLES if u["g"] >= limit), lang)
 
     def chat(self, uid: int) -> str | None:
         u = self.d["users"].get(str(uid))
@@ -249,140 +253,3 @@ class Game:
         return _dump(
             {"g": u["g"], "st": u["st"], "lm": u["lm"], "df": u["df"], "t": self.title(str(uid))}
         )
-
-
-class SuruvBot:
-    def __init__(
-        self,
-        api: BotApi,
-        store: Store,
-        widget_path: str | Path,
-        owner_id: int | None = None,
-        clock: Callable[[], float] = time.time,
-        sleep: Callable[[float], object] = time.sleep,
-        rng: Callable[[], float] = random.random,
-    ):
-        self.api, self.store, self.widget_path = api, store, Path(widget_path)
-        self.owner_id, self.clock, self.sleep, self.rng = owner_id, clock, sleep, rng
-        self.game = Game(store.data, rng)
-        self.dirty = False
-        self._last_shared_edit = float("-inf")
-
-    def handle(self, update: dict[str, Any]) -> None:
-        if "message" in update:
-            self.on_message(update["message"])
-        elif "widget_query" in update:
-            self.on_query(update["widget_query"])
-        elif "shared_widget_query" in update:
-            self.on_query(update["shared_widget_query"])
-
-    def on_message(self, msg: dict[str, Any]) -> None:
-        cmd = ((msg.get("text") or "").split() or [""])[0].split("@")[0]
-        uid = msg["from"]["id"]
-        if cmd in ("/start", "/suruv"):
-            self.send(msg["chat"]["id"], uid)
-        elif cmd == "/bori" and uid == self.owner_id:
-            self.game.start_event(self.clock())
-            self.dirty = True
-            self.store.save()
-            self.api.call(
-                "sendMessage",
-                chat_id=msg["chat"]["id"],
-                text="🐺 Bo'ri hodisasi boshlandi (10 daqiqa).",
-            )
-
-    def send(self, chat_id: int, uid: int) -> dict[str, Any]:
-        html = load(self.widget_path)
-        digest = hashlib.sha256(html.encode()).hexdigest()[:16]
-        shared = self.store.data.get("shared")
-        now = self.clock()
-        if shared and shared.get("hash") == digest:
-            msg: dict[str, Any] = self.api.call(
-                "sendSharedWidget",
-                chat_id=chat_id,
-                widget_id=shared["widget_id"],
-                chat_data=self.game.chat(uid),
-            )
-        else:
-            msg = self.api.call(
-                "sendWidget",
-                chat_id=chat_id,
-                html=html,
-                is_shared=True,
-                allow_queries=True,
-                public_data=self.game.public(now),
-                chat_data=self.game.chat(uid),
-            )
-            self.store.data["shared"] = {"hash": digest, "widget_id": msg["widget"]["id"]}
-            self.store.save()
-        return msg
-
-    def on_query(self, q: dict[str, Any]) -> None:
-        m = REQUEST.match(q.get("data", ""))
-        if not m:
-            return self._answer(q, {"ok": 0})
-        user = q["from"]
-        name = (user.get("first_name") or "") + (
-            " " + user["last_name"] if user.get("last_name") else ""
-        )
-        # Work on a copy: the store only takes the result once the edit succeeded.
-        trial = Game(copy.deepcopy(self.store.data), self.rng)
-        res = trial.hand_in(
-            user["id"], name.strip() or "Cho'pon", int(m[1]), int(m[2]), self.clock()
-        )
-        try:
-            if "chat" in q and "message_id" in q:
-                self._edit(
-                    chat_id=q["chat"]["id"],
-                    message_id=q["message_id"],
-                    chat_data=trial.chat(user["id"]),
-                )
-        except ApiError as e:
-            log.warning("chat_data edit failed: %s", e)
-            return self._answer(q, {"ok": 0})
-        self.store.data.clear()
-        self.store.data.update(trial.d)
-        self.game = Game(self.store.data, self.rng)
-        self.store.save()
-        self.dirty = True
-        self._answer(q, {"ok": 1, "m": res["msg"]})
-
-    def tick(self) -> None:
-        if self.game.tick(self.clock()):
-            self.dirty = True
-            self.store.save()
-
-    def flush(self) -> None:
-        """Push the shared state; at most one edit per second, retried on failure."""
-        shared = self.store.data.get("shared")
-        if not self.dirty or not shared:
-            return
-        wait = self._last_shared_edit + 1.0 - self.clock()
-        if wait > 0:
-            self.sleep(wait)
-        try:
-            self.api.call(
-                "editSharedWidgetData",
-                widget_id=shared["widget_id"],
-                public_data=self.game.public(self.clock()),
-                cache_time=5,
-            )
-        except ApiError as e:
-            if not e.not_modified:
-                log.warning("shared edit failed, will retry: %s", e)
-                return
-        self.dirty = False
-        self._last_shared_edit = self.clock()
-
-    def _edit(self, **params: Any) -> None:
-        try:
-            self.api.call("editMessageWidgetData", **params)
-        except ApiError as e:
-            if not e.not_modified:
-                raise
-
-    def _answer(self, q: dict[str, Any], data: dict[str, Any]) -> None:
-        try:
-            self.api.call("answerWidgetQuery", widget_query_id=q["id"], data=_dump(data))
-        except ApiError as e:
-            log.warning("answerWidgetQuery failed: %s", e)

@@ -4,9 +4,9 @@ from typing import Any, cast
 
 import pytest
 
-from tgwidgets.api import ApiError
-from tgwidgets.store import Store
-from tgwidgets.suruv import (
+from tgwidgets.modules.state.infrastructure.store import Store
+from tgwidgets.modules.suruv.application.bot import SuruvBot
+from tgwidgets.modules.suruv.domain.game import (
     BASE_CAP,
     DAILY_CAP,
     DEFENCE_CAP,
@@ -16,10 +16,10 @@ from tgwidgets.suruv import (
     RETURN_AFTER,
     START_FLOCK,
     Game,
-    SuruvBot,
     _dump,
 )
-from tgwidgets.widget import MAX_DATA_BYTES
+from tgwidgets.modules.telegram.infrastructure.api import ApiError
+from tgwidgets.modules.widget.domain.widget import MAX_DATA_BYTES
 
 WIDGET = Path(__file__).resolve().parent.parent / "widgets" / "suruv.html"
 T0 = 1_794_200_000.0  # 2026-11-09, afternoon in Tashkent

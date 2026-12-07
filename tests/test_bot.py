@@ -4,9 +4,9 @@ from typing import Any, cast
 
 import pytest
 
-from tgwidgets.api import ApiError
-from tgwidgets.bot import WidgetBot
-from tgwidgets.store import Store
+from tgwidgets.modules.dacha.application.bot import WidgetBot
+from tgwidgets.modules.state.infrastructure.store import Store
+from tgwidgets.modules.telegram.infrastructure.api import ApiError
 
 WIDGET = Path(__file__).resolve().parent.parent / "widgets" / "dacha.html"
 
