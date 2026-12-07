@@ -19,8 +19,10 @@ import logging
 import random
 import re
 import time
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 from .api import ApiError, BotApi
 from .store import Store
@@ -55,12 +57,12 @@ def _day(now: float) -> str:
     return datetime.fromtimestamp(now, TASHKENT).strftime("%Y-%m-%d")
 
 
-def _dump(obj) -> str:
+def _dump(obj: object) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
 class Game:
-    def __init__(self, data: dict, rng=random.random):
+    def __init__(self, data: dict[str, Any], rng: Callable[[], float] = random.random):
         self.d = data
         self.rng = rng
         for k, v in (
@@ -79,7 +81,7 @@ class Game:
 
     # -- flock -------------------------------------------------------------
     def need(self) -> int:
-        return FEED_PER_SHEEP * self.d["flock"]
+        return int(FEED_PER_SHEEP * self.d["flock"])
 
     def feed_pct(self) -> int:
         return min(100, int(self.d["pool"] * 100 / self.need()))
@@ -100,7 +102,7 @@ class Game:
         return bool(e) and e["until"] > now
 
     # -- actions -----------------------------------------------------------
-    def hand_in(self, uid: int, name: str, feed: int, defence: int, now: float) -> dict:
+    def hand_in(self, uid: int, name: str, feed: int, defence: int, now: float) -> dict[str, Any]:
         d = self.d
         self._hunger(now)
         self._roll_day(now)
@@ -206,7 +208,7 @@ class Game:
                 badges[uid] = badges.get(uid, "") + "🕶"
         return badges
 
-    def ranking(self) -> list[tuple[str, dict]]:
+    def ranking(self) -> list[tuple[str, dict[str, Any]]]:
         return sorted(self.d["users"].items(), key=lambda kv: -kv[1]["g"])
 
     def public(self, now: float) -> str:
@@ -256,9 +258,9 @@ class SuruvBot:
         store: Store,
         widget_path: str | Path,
         owner_id: int | None = None,
-        clock=time.time,
-        sleep=time.sleep,
-        rng=random.random,
+        clock: Callable[[], float] = time.time,
+        sleep: Callable[[float], object] = time.sleep,
+        rng: Callable[[], float] = random.random,
     ):
         self.api, self.store, self.widget_path = api, store, Path(widget_path)
         self.owner_id, self.clock, self.sleep, self.rng = owner_id, clock, sleep, rng
@@ -266,7 +268,7 @@ class SuruvBot:
         self.dirty = False
         self._last_shared_edit = float("-inf")
 
-    def handle(self, update: dict) -> None:
+    def handle(self, update: dict[str, Any]) -> None:
         if "message" in update:
             self.on_message(update["message"])
         elif "widget_query" in update:
@@ -274,7 +276,7 @@ class SuruvBot:
         elif "shared_widget_query" in update:
             self.on_query(update["shared_widget_query"])
 
-    def on_message(self, msg: dict) -> None:
+    def on_message(self, msg: dict[str, Any]) -> None:
         cmd = ((msg.get("text") or "").split() or [""])[0].split("@")[0]
         uid = msg["from"]["id"]
         if cmd in ("/start", "/suruv"):
@@ -289,13 +291,13 @@ class SuruvBot:
                 text="🐺 Bo'ri hodisasi boshlandi (10 daqiqa).",
             )
 
-    def send(self, chat_id: int, uid: int) -> dict:
+    def send(self, chat_id: int, uid: int) -> dict[str, Any]:
         html = load(self.widget_path)
         digest = hashlib.sha256(html.encode()).hexdigest()[:16]
         shared = self.store.data.get("shared")
         now = self.clock()
         if shared and shared.get("hash") == digest:
-            msg = self.api.call(
+            msg: dict[str, Any] = self.api.call(
                 "sendSharedWidget",
                 chat_id=chat_id,
                 widget_id=shared["widget_id"],
@@ -315,7 +317,7 @@ class SuruvBot:
             self.store.save()
         return msg
 
-    def on_query(self, q: dict) -> None:
+    def on_query(self, q: dict[str, Any]) -> None:
         m = REQUEST.match(q.get("data", ""))
         if not m:
             return self._answer(q, {"ok": 0})
@@ -372,14 +374,14 @@ class SuruvBot:
         self.dirty = False
         self._last_shared_edit = self.clock()
 
-    def _edit(self, **params) -> None:
+    def _edit(self, **params: Any) -> None:
         try:
             self.api.call("editMessageWidgetData", **params)
         except ApiError as e:
             if not e.not_modified:
                 raise
 
-    def _answer(self, q: dict, data: dict) -> None:
+    def _answer(self, q: dict[str, Any], data: dict[str, Any]) -> None:
         try:
             self.api.call("answerWidgetQuery", widget_query_id=q["id"], data=_dump(data))
         except ApiError as e:

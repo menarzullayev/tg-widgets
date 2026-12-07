@@ -15,7 +15,9 @@ import hashlib
 import json
 import logging
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 from .api import ApiError, BotApi
 from .store import Store
@@ -27,7 +29,7 @@ CAPTION = "🏡 Dacha — 21-noyabr, 19:00. Borasizmi?"
 SHARED_EDIT_INTERVAL = 1.0  # a shared widget takes at most one edit per second
 
 
-def _json(obj) -> str:
+def _json(obj: object) -> str:
     return check_data(json.dumps(obj, separators=(",", ":")))
 
 
@@ -37,8 +39,8 @@ class WidgetBot:
         api: BotApi,
         store: Store,
         widget_path: str | Path,
-        clock=time.monotonic,
-        sleep=time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], object] = time.sleep,
     ):
         self.api = api
         self.store = store
@@ -50,13 +52,13 @@ class WidgetBot:
     # -- state -------------------------------------------------------------
     @property
     def rsvp(self) -> dict[str, bool]:
-        return self.store.data.setdefault("rsvp", {})
+        return cast("dict[str, bool]", self.store.data.setdefault("rsvp", {}))
 
     def going(self, rsvp: dict[str, bool] | None = None) -> int:
         return sum(1 for v in (rsvp if rsvp is not None else self.rsvp).values() if v)
 
     # -- updates -----------------------------------------------------------
-    def handle(self, update: dict) -> None:
+    def handle(self, update: dict[str, Any]) -> None:
         if "message" in update:
             self.on_message(update["message"])
         elif "widget_query" in update:
@@ -64,12 +66,12 @@ class WidgetBot:
         elif "shared_widget_query" in update:
             self.on_widget_query(update["shared_widget_query"])
 
-    def on_message(self, msg: dict) -> None:
+    def on_message(self, msg: dict[str, Any]) -> None:
         text = (msg.get("text") or "").split()
         if text and text[0].split("@")[0] in ("/start", "/dacha"):
             self.send_dacha(msg["chat"]["id"], msg["from"]["id"])
 
-    def send_dacha(self, chat_id: int, user_id: int) -> dict:
+    def send_dacha(self, chat_id: int, user_id: int) -> dict[str, Any]:
         html = load(self.widget_path)
         digest = hashlib.sha256(html.encode()).hexdigest()[:16]
         me = self.rsvp.get(str(user_id))
@@ -77,16 +79,19 @@ class WidgetBot:
         shared = self.store.data.get("shared")
 
         if shared and shared.get("hash") == digest:
-            return self.api.call(
-                "sendSharedWidget",
-                chat_id=chat_id,
-                widget_id=shared["widget_id"],
-                chat_data=chat_data,
-                caption=CAPTION,
+            return cast(
+                dict[str, Any],
+                self.api.call(
+                    "sendSharedWidget",
+                    chat_id=chat_id,
+                    widget_id=shared["widget_id"],
+                    chat_data=chat_data,
+                    caption=CAPTION,
+                ),
             )
         # First send, or the HTML changed: a shared widget's code is fixed,
         # so a new layout needs a new shared widget.
-        msg = self.api.call(
+        msg: dict[str, Any] = self.api.call(
             "sendWidget",
             chat_id=chat_id,
             html=html,
@@ -100,7 +105,7 @@ class WidgetBot:
         self.store.save()
         return msg
 
-    def on_widget_query(self, q: dict) -> None:
+    def on_widget_query(self, q: dict[str, Any]) -> None:
         data = q.get("data", "")
         if data not in ("go:1", "go:0"):
             self._answer(q, None)
@@ -127,7 +132,7 @@ class WidgetBot:
         self._answer(q, "ok")
 
     # -- helpers -----------------------------------------------------------
-    def _edit(self, **params) -> None:
+    def _edit(self, **params: Any) -> None:
         try:
             self.api.call("editMessageWidgetData", **params)
         except ApiError as e:
@@ -147,7 +152,7 @@ class WidgetBot:
                 raise
         self._last_shared_edit = self._clock()
 
-    def _answer(self, q: dict, data: str | None) -> None:
+    def _answer(self, q: dict[str, Any], data: str | None) -> None:
         try:
             self.api.call("answerWidgetQuery", widget_query_id=q["id"], data=data)
         except ApiError as e:

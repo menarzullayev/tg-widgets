@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -11,11 +12,11 @@ WIDGET = Path(__file__).resolve().parent.parent / "widgets" / "dacha.html"
 
 
 class FakeApi:
-    def __init__(self):
-        self.calls = []
-        self.fail = {}  # method -> ApiError
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.fail: dict[str, ApiError] = {}  # method -> ApiError
 
-    def call(self, method, **params):
+    def call(self, method: str, **params: Any) -> Any:
         self.calls.append((method, params))
         if method in self.fail:
             raise self.fail[method]
@@ -25,34 +26,39 @@ class FakeApi:
             return {"message_id": 2}
         return True
 
-    def methods(self):
+    def methods(self) -> list[str]:
         return [m for m, _ in self.calls]
 
-    def last(self, method):
+    def last(self, method: str) -> Any:
         return [p for m, p in self.calls if m == method][-1]
 
 
 class Clock:
-    def __init__(self):
+    def __init__(self) -> None:
         self.t = 100.0
-        self.slept = []
+        self.slept: list[float] = []
 
-    def __call__(self):
+    def __call__(self) -> float:
         return self.t
 
-    def sleep(self, s):
+    def sleep(self, s: float) -> None:
         self.slept.append(s)
         self.t += s
 
 
 @pytest.fixture
-def env(tmp_path):
+def env(tmp_path: Path) -> Any:
     api, clock = FakeApi(), Clock()
     store = Store(tmp_path / "state.json")
-    return api, store, WidgetBot(api, store, WIDGET, clock=clock, sleep=clock.sleep), clock
+    return (
+        api,
+        store,
+        WidgetBot(cast(Any, api), store, WIDGET, clock=clock, sleep=clock.sleep),
+        clock,
+    )
 
 
-def query(data, uid=7, qid="q1"):
+def query(data: Any, uid: int = 7, qid: str = "q1") -> dict[str, Any]:
     return {
         "widget_query": {
             "id": qid,
@@ -66,11 +72,11 @@ def query(data, uid=7, qid="q1"):
     }
 
 
-def start(uid):
+def start(uid: int) -> dict[str, Any]:
     return {"message": {"chat": {"id": uid}, "from": {"id": uid}, "text": "/start"}}
 
 
-def test_first_start_creates_a_shared_widget_then_reuses_it(env, tmp_path):
+def test_first_start_creates_a_shared_widget_then_reuses_it(env: Any, tmp_path: Path) -> None:
     api, store, bot, _ = env
     bot.handle(start(1))
     p = api.last("sendWidget")
@@ -83,7 +89,7 @@ def test_first_start_creates_a_shared_widget_then_reuses_it(env, tmp_path):
     assert json.loads((tmp_path / "state.json").read_text())["shared"]["widget_id"] == "W1"
 
 
-def test_changed_html_creates_a_new_shared_widget(env):
+def test_changed_html_creates_a_new_shared_widget(env: Any) -> None:
     api, store, bot, _ = env
     bot.handle(start(1))
     store.data["shared"]["hash"] = "stale"
@@ -91,7 +97,7 @@ def test_changed_html_creates_a_new_shared_widget(env):
     assert api.methods() == ["sendWidget", "sendWidget"]
 
 
-def test_vote_edits_both_states_commits_and_answers_ok(env):
+def test_vote_edits_both_states_commits_and_answers_ok(env: Any) -> None:
     api, store, bot, _ = env
     bot.handle(query("go:1"))
     assert api.methods() == ["editMessageWidgetData", "editSharedWidgetData", "answerWidgetQuery"]
@@ -101,7 +107,7 @@ def test_vote_edits_both_states_commits_and_answers_ok(env):
     assert store.data["rsvp"] == {"7": True}
 
 
-def test_returning_user_gets_own_answer_as_chat_data(env):
+def test_returning_user_gets_own_answer_as_chat_data(env: Any) -> None:
     api, store, bot, _ = env
     bot.handle(start(1))
     bot.handle(query("go:0", uid=9))
@@ -109,7 +115,7 @@ def test_returning_user_gets_own_answer_as_chat_data(env):
     assert json.loads(api.last("sendSharedWidget")["chat_data"]) == {"me": False}
 
 
-def test_failed_edit_does_not_commit_and_answers_err(env):
+def test_failed_edit_does_not_commit_and_answers_err(env: Any) -> None:
     api, store, bot, _ = env
     api.fail["editSharedWidgetData"] = ApiError("editSharedWidgetData", 429, "Too Many Requests")
     bot.handle(query("go:1"))
@@ -117,7 +123,7 @@ def test_failed_edit_does_not_commit_and_answers_err(env):
     assert api.last("answerWidgetQuery")["data"] == "err"
 
 
-def test_not_modified_counts_as_done(env):
+def test_not_modified_counts_as_done(env: Any) -> None:
     api, store, bot, _ = env
     api.fail["editMessageWidgetData"] = ApiError(
         "editMessageWidgetData", 400, "Bad Request: message is not modified"
@@ -127,7 +133,7 @@ def test_not_modified_counts_as_done(env):
     assert api.last("answerWidgetQuery")["data"] == "ok"
 
 
-def test_unknown_request_is_answered_without_state_change(env):
+def test_unknown_request_is_answered_without_state_change(env: Any) -> None:
     api, store, bot, _ = env
     bot.handle(query("hack:1"))
     assert api.methods() == ["answerWidgetQuery"]
@@ -135,7 +141,7 @@ def test_unknown_request_is_answered_without_state_change(env):
     assert not store.data.get("rsvp")
 
 
-def test_shared_edits_are_spaced_one_second_apart(env):
+def test_shared_edits_are_spaced_one_second_apart(env: Any) -> None:
     api, store, bot, clock = env
     bot.handle(query("go:1", uid=1, qid="a"))
     bot.handle(query("go:1", uid=2, qid="b"))

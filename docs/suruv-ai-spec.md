@@ -43,7 +43,7 @@ together.
   no forms. Requests: 1-64 bytes, at most 5 per 5 s per user, one in flight,
   answered within 15 s.
 
-## v1 parameters (tgwidgets/suruv.py)
+## v1 parameters (src/tgwidgets/suruv.py)
 
 | Parameter | Value |
 |---|---|

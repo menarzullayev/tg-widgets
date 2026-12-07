@@ -10,6 +10,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from .api import ApiError, BotApi
 from .bot import WidgetBot
@@ -17,7 +18,7 @@ from .store import Store
 from .suruv import SuruvBot
 from .widget import MAX_COMPRESSED_BYTES, WidgetError, check_html
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]  # repository root: src/tgwidgets/__main__.py
 UPDATES = ["message", "widget_query", "shared_widget_query"]
 
 
@@ -52,7 +53,9 @@ def run(app: str = "suruv") -> int:
     me = api.call("getMe")
     logging.info("running %s as @%s", app, me["username"])
     if app == "dacha":
-        bot = WidgetBot(api, Store(ROOT / "data" / "state.json"), ROOT / "widgets" / "dacha.html")
+        bot: WidgetBot | SuruvBot = WidgetBot(
+            api, Store(ROOT / "data" / "state.json"), ROOT / "widgets" / "dacha.html"
+        )
     else:
         owner = os.environ.get("OWNER_ID")
         bot = SuruvBot(
@@ -61,10 +64,12 @@ def run(app: str = "suruv") -> int:
             ROOT / "widgets" / "suruv.html",
             owner_id=int(owner) if owner else None,
         )
-    offset = None
+    offset: int | None = None
     while True:
         try:
-            updates = api.call("getUpdates", offset=offset, timeout=10, allowed_updates=UPDATES)
+            updates: list[dict[str, Any]] = api.call(
+                "getUpdates", offset=offset, timeout=10, allowed_updates=UPDATES
+            )
         except (ApiError, OSError) as e:
             logging.warning("getUpdates failed: %s", e)
             updates = []
