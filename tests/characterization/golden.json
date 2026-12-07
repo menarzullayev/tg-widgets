@@ -1,0 +1,220 @@
+{
+ "dacha": [
+  {
+   "calls": [
+    {
+     "method": "sendWidget",
+     "params": {
+      "allow_queries": true,
+      "caption": "🏡 Dacha — 21-noyabr, 19:00. Borasizmi?",
+      "chat_data": null,
+      "chat_id": 100,
+      "html": {
+       "len": 2919,
+       "sha256": "0dc6c05cb35e2c3a"
+      },
+      "is_shared": true,
+      "public_data": "{\"n\":0}"
+     }
+    },
+    {
+     "method": "sendSharedWidget",
+     "params": {
+      "caption": "🏡 Dacha — 21-noyabr, 19:00. Borasizmi?",
+      "chat_data": null,
+      "chat_id": 100,
+      "widget_id": "w1"
+     }
+    },
+    {
+     "method": "editSharedWidgetData",
+     "params": {
+      "cache_time": 5,
+      "public_data": "{\"n\":1}",
+      "widget_id": "w1"
+     }
+    },
+    {
+     "method": "answerWidgetQuery",
+     "params": {
+      "data": "ok",
+      "widget_query_id": "a"
+     }
+    },
+    {
+     "method": "editSharedWidgetData",
+     "params": {
+      "cache_time": 5,
+      "public_data": "{\"n\":1}",
+      "widget_id": "w1"
+     }
+    },
+    {
+     "method": "answerWidgetQuery",
+     "params": {
+      "data": "ok",
+      "widget_query_id": "b"
+     }
+    },
+    {
+     "method": "editSharedWidgetData",
+     "params": {
+      "cache_time": 5,
+      "public_data": "{\"n\":2}",
+      "widget_id": "w1"
+     }
+    },
+    {
+     "method": "answerWidgetQuery",
+     "params": {
+      "data": "ok",
+      "widget_query_id": "c"
+     }
+    },
+    {
+     "method": "answerWidgetQuery",
+     "params": {
+      "data": null,
+      "widget_query_id": "d"
+     }
+    }
+   ]
+  }
+ ],
+ "suruv": {
+  "calls": [
+   {
+    "method": "sendWidget",
+    "params": {
+     "allow_queries": true,
+     "chat_data": null,
+     "chat_id": 100,
+     "html": {
+      "len": 7889,
+      "sha256": "747bd18440da086f"
+     },
+     "is_shared": true,
+     "public_data": "{\"s\":12,\"f\":0,\"l\":0,\"d\":0,\"e\":null,\"top\":[]}"
+    }
+   },
+   {
+    "method": "answerWidgetQuery",
+    "params": {
+     "data": "{\"ok\":1,\"m\":\"Rahmat! +120 🌿\"}",
+     "widget_query_id": "a"
+    }
+   },
+   {
+    "method": "answerWidgetQuery",
+    "params": {
+     "data": "{\"ok\":1,\"m\":\"Limitdan oshdingiz: 300 qabul qilindi. Endi siz Haker cho'pon 🕶️\"}",
+     "widget_query_id": "b"
+    }
+   },
+   {
+    "method": "answerWidgetQuery",
+    "params": {
+     "data": "{\"ok\":1,\"m\":\"Rahmat! +40 🌿\"}",
+     "widget_query_id": "c"
+    }
+   },
+   {
+    "method": "answerWidgetQuery",
+    "params": {
+     "data": "{\"ok\":1,\"m\":\"Limitdan oshdingiz: 0 qabul qilindi. Endi siz Haker cho'pon 🕶️\"}",
+     "widget_query_id": "d"
+    }
+   },
+   {
+    "method": "sendMessage",
+    "params": {
+     "chat_id": 100,
+     "text": "🐺 Bo'ri hodisasi boshlandi (10 daqiqa)."
+    }
+   },
+   {
+    "method": "editSharedWidgetData",
+    "params": {
+     "cache_time": 5,
+     "public_data": "{\"s\":12,\"f\":74,\"l\":0,\"d\":2,\"e\":{\"u\":1750004200,\"n\":2,\"h\":0},\"top\":[[\"Cho'pon\",420,\"🔥🕶\"],[\"Cho'pon\",40,\"🕶\"]]}",
+     "widget_id": "w1"
+    }
+   }
+  ],
+  "sleeps": [],
+  "state": {
+   "day": "2025-06-15",
+   "event": {
+    "need": 2,
+    "until": 1750004200.0,
+    "who": []
+   },
+   "fed_at": 1750003600.0,
+   "flock": 12,
+   "lambs": 0,
+   "last_event": 1750003600.0,
+   "pool": 448.0,
+   "runaway": [],
+   "shared": {
+    "hash": "747bd18440da086f",
+    "widget_id": "w1"
+   },
+   "today": [
+    "1",
+    "2"
+   ],
+   "users": {
+    "1": {
+     "dd": "2025-06-15",
+     "df": 0,
+     "dt": 420,
+     "g": 420,
+     "hk": true,
+     "last": 1750000000.0,
+     "ld": "2025-06-15",
+     "lm": 0,
+     "n": "Cho'pon",
+     "st": 1
+    },
+    "2": {
+     "dd": "2025-06-15",
+     "df": 0,
+     "dt": 40,
+     "g": 40,
+     "hk": true,
+     "last": 1750003600.0,
+     "ld": "2025-06-15",
+     "lm": 0,
+     "n": "Cho'pon",
+     "st": 1
+    }
+   }
+  }
+ },
+ "widget_sizes": {
+  "widgets/dacha.html": [
+   2936,
+   1290
+  ],
+  "widgets/proto/1-hazil.html": [
+   3663,
+   1855
+  ],
+  "widgets/proto/2-kawaii.html": [
+   4196,
+   1966
+  ],
+  "widgets/proto/3-piksel.html": [
+   3604,
+   1731
+  ],
+  "widgets/proto/4-minimal.html": [
+   3152,
+   1369
+  ],
+  "widgets/suruv.html": [
+   7962,
+   3416
+  ]
+ }
+}
