@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Any
 
 from tgwidgets.modules.dacha.application.bot import WidgetBot
+from tgwidgets.modules.monitoring.application import monitoring
 from tgwidgets.modules.state.infrastructure.store import Store
 from tgwidgets.modules.suruv.application.bot import SuruvBot
 from tgwidgets.modules.telegram.infrastructure.api import ApiError, BotApi
@@ -64,11 +66,14 @@ def run(app: str = "suruv") -> int:
             owner_id=int(owner) if owner else None,
         )
     offset: int | None = None
+    last_ok = [time.time()]
+    monitoring.start(os.environ, lambda: last_ok[0], time.time)
     while True:
         try:
             updates: list[dict[str, Any]] = api.call(
                 "getUpdates", offset=offset, timeout=10, allowed_updates=UPDATES
             )
+            last_ok[0] = time.time()
         except (ApiError, OSError) as e:
             logging.warning("getUpdates failed: %s", e)
             updates = []
