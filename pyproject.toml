@@ -68,3 +68,45 @@ markers = ["db: needs a real database server (TEST_DATABASE_URL)"]
 source = ["src/tgwidgets"]
 branch = true
 omit = ["tests/*"]
+
+# Layer rules, checked by `lint-imports` (CI input `import-linter`).
+[tool.importlinter]
+root_package = "tgwidgets"
+
+[[tool.importlinter.contracts]]
+name = "domain imports nothing from outer layers"
+type = "forbidden"
+source_modules = [
+    "tgwidgets.modules.*.domain",
+]
+forbidden_modules = [
+    "tgwidgets.modules.*.application",
+    "tgwidgets.modules.*.infrastructure",
+    "tgwidgets.modules.*.presentation",
+    "tgwidgets.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "application does not import infrastructure or presentation"
+type = "forbidden"
+# shortcut: these imports predate the contract; the list may only shrink. Replace each
+# with a Protocol in the inner layer, wired in the entry point, when the module is next changed.
+ignore_imports = [
+    "tgwidgets.modules.dacha.application.bot -> tgwidgets.modules.state.infrastructure.store",
+    "tgwidgets.modules.dacha.application.bot -> tgwidgets.modules.telegram.infrastructure.api",
+    "tgwidgets.modules.monitoring.application.monitoring -> tgwidgets.modules.monitoring.infrastructure.errors",
+    "tgwidgets.modules.monitoring.application.monitoring -> tgwidgets.modules.monitoring.infrastructure.heartbeat",
+    "tgwidgets.modules.suruv.application.bot -> tgwidgets.modules.state.infrastructure.store",
+    "tgwidgets.modules.suruv.application.bot -> tgwidgets.modules.telegram.infrastructure.api",
+]
+source_modules = [
+    "tgwidgets.modules.*.application",
+]
+forbidden_modules = [
+    "tgwidgets.modules.*.infrastructure",
+    "tgwidgets.modules.*.presentation",
+    "tgwidgets.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["tgwidgets"]
