@@ -114,3 +114,8 @@ forbidden_modules = [
 
 [tool.deptry]
 known_first_party = ["tgwidgets"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
