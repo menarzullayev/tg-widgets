@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from tgwidgets.modules.monitoring.infrastructure import probes
 from tgwidgets.modules.telegram.infrastructure.api import BotApi
 from tgwidgets.runtime import cli
 
@@ -87,3 +88,46 @@ def test_module_entry_point_exits_with_usage_code(monkeypatch: pytest.MonkeyPatc
     with pytest.raises(SystemExit) as exc:
         runpy.run_module("tgwidgets", run_name="__main__")
     assert exc.value.code == 2
+
+
+def test_run_counts_updates_and_failed_polls(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The polling loop records update kinds and failed getUpdates calls (0008.22)."""
+    from prometheus_client import REGISTRY
+
+    monkeypatch.setenv("BOT_TOKEN", "42:TEST")
+    polls = iter(
+        [
+            [{"update_id": 7, "message": {"text": "salom"}}],
+            OSError("network down"),
+            KeyboardInterrupt(),
+        ]
+    )
+
+    def fake_call(self: BotApi, method: str, **params: Any) -> Any:
+        if method == "getMe":
+            return {"username": "tester"}
+        result = next(polls)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+    class FakeBot:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+
+        def handle(self, update: dict[str, Any]) -> None:
+            return None
+
+    monkeypatch.setattr(BotApi, "call", fake_call)
+    monkeypatch.setattr(cli, "WidgetBot", FakeBot)
+    monkeypatch.setattr(probes, "serve", lambda *args, **kwargs: None)
+    before_msg = REGISTRY.get_sample_value("tgwidgets_updates_total", {"kind": "message"}) or 0
+    before_err = REGISTRY.get_sample_value("tgwidgets_telegram_errors_total") or 0
+
+    with pytest.raises(KeyboardInterrupt):
+        cli.run("dacha")
+
+    assert (
+        REGISTRY.get_sample_value("tgwidgets_updates_total", {"kind": "message"}) == before_msg + 1
+    )
+    assert REGISTRY.get_sample_value("tgwidgets_telegram_errors_total") == before_err + 1
