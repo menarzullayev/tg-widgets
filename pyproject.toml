@@ -119,3 +119,6 @@ known_first_party = ["tgwidgets"]
 module = ["tests.*"]
 disallow_untyped_defs = false
 disallow_untyped_calls = false
+
+[tool.tg-standard]
+logging = "tgwidgets.modules.monitoring.infrastructure.logging_setup:configure_logging"
