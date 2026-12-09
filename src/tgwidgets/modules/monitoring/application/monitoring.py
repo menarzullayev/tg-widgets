@@ -15,10 +15,9 @@ def start(
     clock: Callable[[], float],
     send_ping: Callable[[str], None] = send,
 ) -> Callable[[], None]:
-    """Return a stop function. Nothing runs when SENTRY_DSN and HC_PING_KEY are both unset."""
+    """Return a stop function. The loop always runs; HC_PING_KEY only decides the pings."""
     errors.init(env.get("SENTRY_DSN") or None)
     key = env.get("HC_PING_KEY")
     stop = threading.Event()
-    if key:
-        Heartbeat(check_url(key), last_ok, clock, send_ping).start(stop)
+    Heartbeat(check_url(key) if key else None, last_ok, clock, send_ping).start(stop)
     return stop.set

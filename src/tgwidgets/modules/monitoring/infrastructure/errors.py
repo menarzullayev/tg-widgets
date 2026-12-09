@@ -32,8 +32,21 @@ def init(dsn: str | None) -> bool:
         return False
     sentry_sdk.init(
         dsn=dsn,
-        integrations=[LoggingIntegration(level=logging.INFO, event_level=logging.ERROR)],
         before_send=scrub,
+        # Handlers catch and log their errors: this is what sends them (level=None: no breadcrumbs).
+        integrations=[LoggingIntegration(level=None, event_level=logging.ERROR)],
+        # No frame variables, cookies, URL params, request bodies or queues (template guard).
+        data_collection={
+            "user_info": False,
+            "stack_frame_variables": False,
+            "http_bodies": [],
+            "cookies": {"mode": "off"},
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "queues": False,
+        },
+        max_breadcrumbs=0,
+        auto_enabling_integrations=False,
         traces_sample_rate=0.0,
     )
     return True

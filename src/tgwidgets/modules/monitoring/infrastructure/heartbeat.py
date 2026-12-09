@@ -41,7 +41,7 @@ def send(url: str, timeout: float = 10.0) -> None:
 class Heartbeat:
     def __init__(
         self,
-        url: str,
+        url: str | None,
         last_ok: Callable[[], float],
         clock: Callable[[], float],
         send_ping: Callable[[str], None] = send,
@@ -54,11 +54,13 @@ class Heartbeat:
     def tick(self) -> str:
         """Send one ping and return its suffix: "" when healthy, "/fail" when not."""
         suffix = "" if is_healthy(self.last_ok(), self.clock()) else "/fail"
-        self.send_ping(ping_url(self.url, suffix))
+        if self.url:  # no key: the loop evaluates readiness and sends nothing
+            self.send_ping(ping_url(self.url, suffix))
         return suffix
 
     def start(self, stop: threading.Event) -> threading.Thread:
-        self.send_ping(ping_url(self.url, "/start"))
+        if self.url:
+            self.send_ping(ping_url(self.url, "/start"))
 
         def loop() -> None:
             while not stop.wait(INTERVAL):
