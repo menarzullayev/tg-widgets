@@ -15,6 +15,7 @@ from typing import Any
 from tgwidgets.modules.dacha.application.bot import WidgetBot
 from tgwidgets.modules.monitoring.application import monitoring
 from tgwidgets.modules.monitoring.infrastructure import metrics, probes
+from tgwidgets.modules.monitoring.infrastructure.context_update import update_log_context
 from tgwidgets.modules.monitoring.infrastructure.logging_setup import configure_logging
 from tgwidgets.modules.state.infrastructure.store import Store
 from tgwidgets.modules.suruv.application.bot import SuruvBot
@@ -89,7 +90,8 @@ def run(app: str = "suruv") -> int:
             offset = u["update_id"] + 1
             metrics.UPDATES.labels(kind=next((k for k in UPDATES if k in u), "other")).inc()
             try:
-                bot.handle(u)
+                with update_log_context(u, handler="widget_bot.handle"):
+                    bot.handle(u)
             except Exception:
                 logging.exception("update %s failed", u["update_id"])
         for step in ("tick", "flush"):
