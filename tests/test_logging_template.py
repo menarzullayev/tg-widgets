@@ -81,3 +81,18 @@ def test_unknown_log_format_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("LOG_FORMAT", "xml")
     with pytest.raises(ValueError, match="LOG_FORMAT"):
         configure_logging(stream=io.StringIO())
+
+
+def test_known_log_level_is_applied() -> None:
+    configure_logging("debug", stream=io.StringIO())
+    assert logging.getLogger().level == logging.DEBUG
+
+
+def test_unknown_log_level_falls_back_to_info_with_one_warning() -> None:
+    out = io.StringIO()
+    configure_logging("verbose", stream=out)
+    assert logging.getLogger().level == logging.INFO
+    warned = [line for line in lines(out) if line["event"] == "log_level_invalid"]
+    assert len(warned) == 1
+    assert warned[0]["given"] == "verbose"
+    assert warned[0]["level"] == "warning"
