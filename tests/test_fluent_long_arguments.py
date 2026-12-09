@@ -1,4 +1,4 @@
-"""fluent.runtime 0.4.0 renders an argument longer than 1000 characters as an error.
+"""fluent.runtime 0.4.0 renders an argument longer than 2500 characters as an error.
 
 The limit is lifted in tgwidgets/i18n (the module that builds the bundles). Decision 0007.16.
 """

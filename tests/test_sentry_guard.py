@@ -6,7 +6,7 @@ logger the project uses, not only through capture_exception.
 
 import logging
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from typing import Any
 
 import pytest

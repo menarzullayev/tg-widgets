@@ -1,10 +1,12 @@
-"""Bind the update context for bots that handle raw Bot API updates (decision 0008.76).
+"""Bind the update context for bots that handle raw Bot API updates (dicts) themselves (decision
+0008.76).
 
     with update_log_context(raw_update, handler="dacha.on_update"):
         await handle(raw_update)
 
 Accepts a Bot API update dict ({"update_id": ..., "message": {...}}) or any object with the same
-attribute names. Only numeric ids are bound: never username, phone or message text.
+attribute
+names. Only numeric ids are bound: never username, phone or message text.
 """
 
 from collections.abc import Iterator, Mapping
@@ -69,7 +71,7 @@ def update_log_context(update: Any, *, handler: str | None = None) -> Iterator[d
     ids = update_ids(update)
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(**ids, **({"handler": handler} if handler else {}))
-    try:
-        yield ids
-    finally:
-        structlog.contextvars.clear_contextvars()
+    yield ids
+    # On an error the context stays: the framework logs the exception after this frame, and the
+    # next update or request starts clean.
+    structlog.contextvars.clear_contextvars()

@@ -8,7 +8,9 @@ from tgwidgets.modules.monitoring.application import monitoring
 from tgwidgets.modules.monitoring.infrastructure import heartbeat
 
 
-def test_without_a_key_the_loop_evaluates_and_sends_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_without_a_key_the_loop_evaluates_and_sends_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(heartbeat, "INTERVAL", 0.001)
     sent: list[str] = []
     clocks: list[float] = []
